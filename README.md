@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/memphi2/ha-dhe-connect-card/actions/workflows/ci.yml/badge.svg)](https://github.com/memphi2/ha-dhe-connect-card/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/memphi2/ha-dhe-connect-card?label=Release)](https://github.com/memphi2/ha-dhe-connect-card/releases)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default/blob/master/plugin)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace%20Card-18BCF2.svg)](https://www.home-assistant.io/dashboards/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -59,22 +59,23 @@ can be configured through the GUI.
 
 ## Installation
 
-On Home Assistant 2026.11, use **Settings > Marketplace** and add this
-repository as a custom **Dashboard** repository. A custom repository requires
-a GitHub connection. On earlier Home Assistant versions, use HACS as described
-below. Existing HACS installations and dashboard resources carry over to the
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=memphi2&repository=ha-dhe-connect-card&category=plugin)
+
+The card is included in the [default HACS catalog](https://github.com/hacs/default/blob/master/plugin).
+No custom repository is required.
+
+On Home Assistant 2026.11, open the button above or **Settings > Marketplace**,
+search for **DHE Connect**, and install **Stiebel Eltron DHE Connect Card** from
+the Dashboard category. Reload the browser after installation.
+Existing HACS installations and dashboard resources carry over to the
 Marketplace; do not install a second copy of the card.
 
-[Open in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=memphi2&repository=ha-dhe-connect-card&category=plugin)
+On earlier Home Assistant versions:
 
-The same link opens HACS on older versions and Marketplace on 2026.11.
-
-1. Open HACS.
-2. Open custom repositories.
-3. Add `https://github.com/memphi2/ha-dhe-connect-card`.
-4. Select the dashboard or Lovelace category.
-5. Install `Stiebel Eltron DHE Connect Card`.
-6. Reload the dashboard page.
+1. [Open HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=memphi2&repository=ha-dhe-connect-card&category=plugin),
+   or search its dashboard catalog for **DHE Connect**.
+2. Install **Stiebel Eltron DHE Connect Card** by **memphi2**.
+3. Reload the dashboard page.
 
 HACS should create the dashboard resource automatically. If it does not, add it
 manually:
@@ -114,7 +115,7 @@ Configuration baseline and upgrade checklist are in
 
 For most users this is enough:
 
-1. Install through HACS (custom repository).
+1. Install through the Marketplace or HACS catalog.
 2. Add `Stiebel Eltron DHE Connect Card` in the dashboard editor.
 3. Select the DHE device in the mandatory device picker.
 4. Save.
@@ -311,8 +312,8 @@ confirmation and are hidden unless explicitly enabled.
 ## Compatibility
 
 This is a modern Lovelace custom card built as an ES module. It requires Home
-Assistant 2026.4 or newer and is intended for current dashboards and HACS
-custom dashboard repositories. This release prepares for the
+Assistant 2026.4 or newer and is listed in the HACS dashboard catalog.
+This release prepares for the
 Home Assistant 2026.11 frontend and Marketplace contracts. Validation combines
 synthetic layout fixtures with browser tests using original HA frontend
 components. The pinned packages are `20260325.5` (the HA 2026.4.0 frontend) and

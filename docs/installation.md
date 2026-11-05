@@ -14,13 +14,18 @@ This card is a Lovelace frontend module for Home Assistant. It expects the
 - At least one DHE device exists in the Home Assistant device registry.
 - Browser cache can be cleared or refreshed after updates.
 
-## Recommended: HACS Custom Repository
+## Recommended: Marketplace Or HACS
+
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=memphi2&repository=ha-dhe-connect-card&category=plugin)
+
+The card is included in the [default HACS catalog](https://github.com/hacs/default/blob/master/plugin).
+No custom repository is required.
 
 ### Home Assistant 2026.11: Marketplace
 
-Open **Settings > Marketplace**, connect GitHub if needed, and add
-`https://github.com/memphi2/ha-dhe-connect-card` as a custom **Dashboard**
-repository (`plugin` in the catalog). Install the card and reload the browser.
+Open the button above or **Settings > Marketplace**, search for **DHE Connect**,
+and install **Stiebel Eltron DHE Connect Card** by **memphi2** from the
+**Dashboard** category (`plugin` in the catalog). Reload the browser.
 The Marketplace uses the existing `hacs.json` and release JavaScript asset.
 It creates a module resource under
 `/local/community/ha-dhe-connect-card/ha-dhe-connect-card.js` with a version
@@ -33,14 +38,11 @@ Reference: [Marketplace dashboard packaging](https://contributors.home-assistant
 
 ### Earlier Home Assistant Versions
 
-1. Open HACS.
-2. Open custom repositories.
-3. Add this repository URL:
-   `https://github.com/memphi2/ha-dhe-connect-card`
-4. Select the dashboard/Lovelace category when HACS asks for a type.
-5. Install `Stiebel Eltron DHE Connect Card`.
-6. Reload the browser tab.
-7. Add the card to a dashboard through the visual editor and select the DHE
+1. [Open HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=memphi2&repository=ha-dhe-connect-card&category=plugin).
+2. Search its dashboard/Lovelace catalog for **DHE Connect**.
+3. Install **Stiebel Eltron DHE Connect Card** by **memphi2**.
+4. Reload the browser tab.
+5. Add the card to a dashboard through the visual editor and select the DHE
    Home Assistant device.
 
 Minimal YAML config:
