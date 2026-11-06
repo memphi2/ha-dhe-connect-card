@@ -15,6 +15,7 @@ describe("release readiness", () => {
   it("documents catalog installation and links the Marketplace button to this plugin", () => {
     const installation = readFileSync("docs/installation.md", "utf8");
     expect(readme).toContain("https://img.shields.io/badge/HACS-Default-41BDF5.svg");
+    expect(readme).toContain("[![Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5?style=flat-square)](https://contributors.home-assistant.io/marketplace/)");
     for (const document of [readme, installation]) {
       expect(document).toContain("https://github.com/hacs/default/blob/master/plugin");
       expect(document).toContain("No custom repository is required.");
