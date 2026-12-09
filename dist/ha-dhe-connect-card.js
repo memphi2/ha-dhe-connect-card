@@ -7305,7 +7305,7 @@ var Gs = o`
 `,
 	qs,
 	Gs
-], Ys = "0.7.4";
+], Ys = "0.7.5";
 //#endregion
 //#region src/support.ts
 function Xs(e, t, n) {
