@@ -12,6 +12,26 @@ const releasing = readFileSync("RELEASING.md", "utf8");
 const hacs = JSON.parse(readFileSync("hacs.json", "utf8"));
 
 describe("release readiness", () => {
+  it("documents catalog installation and links the Marketplace button to this plugin", () => {
+    const installation = readFileSync("docs/installation.md", "utf8");
+    expect(readme).toContain("https://img.shields.io/badge/HACS-Default-41BDF5.svg");
+    expect(readme).toContain("[![Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5?style=flat-square)](https://contributors.home-assistant.io/marketplace/)");
+    for (const document of [readme, installation]) {
+      expect(document).toContain("https://github.com/hacs/default/blob/master/plugin");
+      expect(document).toContain("No custom repository is required.");
+      expect(document).not.toMatch(/HACS[- ]Custom|Open custom repositories|as a custom \*\*Dashboard\*\*/);
+      const button = document.match(/\[!\[Open in Home Assistant Marketplace\]\(([^)]+)\)\]\(([^)]+)\)/);
+      expect(button).not.toBeNull();
+      expect(button[1]).toBe("https://my.home-assistant.io/badges/marketplace_repository.svg");
+      const target = new URL(button[2]);
+      expect(target.origin).toBe("https://my.home-assistant.io");
+      expect(target.pathname).toBe("/redirect/marketplace_repository/");
+      expect(Object.fromEntries(target.searchParams)).toEqual({
+        owner: "memphi2", repository: pkg.name, category: "plugin",
+      });
+    }
+  });
+
   it("pins real HA frontend artifacts and tests both compatibility baselines", () => {
     const baselines = JSON.parse(readFileSync("test/fixtures/ha-frontends.json", "utf8"));
     expect(Object.keys(baselines)).toEqual(["minimum", "current"]);

@@ -6,6 +6,21 @@ This repository starts its public release line with `v0.5.0` as a fresh initial
 release. Earlier local and prerelease iteration history is intentionally not
 listed in this public changelog.
 
+## 0.7.5 - 2026-12-10
+
+### Security Maintenance
+
+- Update development dependencies Minimatch to 11.0.10, Cross-spawn to 7.1.2
+  and ws to 8.23.2 to address dependency audit findings. The shipped card has
+  no new runtime dependencies or configuration changes.
+
+### Installation Guidance
+
+- Document installation from the default HACS catalog; no custom repository
+  is required.
+- Add the Home Assistant Marketplace badge and direct installation button to
+  the README and installation guide.
+
 ## 0.7.4 - 2026-11-05
 
 ### Home Assistant 2026.11 Preparation
