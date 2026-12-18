@@ -73,12 +73,12 @@ describe("release readiness", () => {
     expect(migration).toContain("no longer applies legacy/fallback config migrations");
     expect(migration).toContain("device_id");
     expect(migration).toContain("Top-level `entity` is not migrated anymore");
-    expect(migration).toContain("1.8.4");
+    expect(migration).toContain("2.1.0");
     expect(releasing).toContain("release-notes/<tag>.md");
     expect(releasing).toContain("npm run check");
     expect(releasing).toContain("npm run render-smoke");
     expect(releasing).toContain("npm run release-archive-check");
-    expect(hacs.homeassistant).toBe("2026.4.0");
+    expect(hacs.homeassistant).toBe("2026.10.4");
   });
 
   it("keeps README screenshot references consistent with tracked assets", () => {

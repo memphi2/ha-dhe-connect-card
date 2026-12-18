@@ -147,7 +147,7 @@ function overviewContext(
     },
     canRender: (_definition, state) => Boolean(state),
     iconBubbleClass: () => "icon-bubble energy active",
-    renderClimateControl: () => "",
+    renderWaterHeaterControl: () => "",
     renderRowControl: () => "",
     isActionBusy: () => false,
     isServiceBusy: () => false,
@@ -167,7 +167,7 @@ function overviewContext(
 
 function discoveredEntities(entityIds: Record<string, string>): DiscoveredEntities {
   return {
-    baseEntity: "climate.dhe",
+    baseEntity: "water_heater.dhe",
     deviceId: "device-a",
     entityIds,
     definitions: Object.values(ENTITY_DEFINITION_BY_KEY),

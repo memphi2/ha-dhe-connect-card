@@ -1,61 +1,71 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  adjustClimateTemperature,
+  adjustWaterHeaterTemperature,
   callEntityService,
   callWeatherService,
-  climateTemperatureSettings,
+  waterHeaterTemperatureSettings,
   selectOption,
   setMediaVolume,
   setNumberValue,
-  setClimateTemperature,
+  setWaterHeaterTemperature,
 } from "../src/actions";
 import type { HomeAssistant } from "../src/types";
 
 describe("actions", () => {
-  it("shares climate defaults between rendering and relative actions", async () => {
-    expect(climateTemperatureSettings(undefined)).toEqual({ target: 38, min: 20, max: 60, step: 0.5 });
+  it("shares water-heater defaults between rendering and relative actions", async () => {
+    expect(waterHeaterTemperatureSettings(undefined)).toEqual({ target: 38, min: 20, max: 60, step: 0.5 });
     const hass = mockHass();
-    await adjustClimateTemperature(hass, "climate.dhe", undefined, 0.5);
-    expect(hass.callService).toHaveBeenCalledWith("climate", "set_temperature", {
-      entity_id: "climate.dhe", temperature: 38.5,
+    await adjustWaterHeaterTemperature(hass, "water_heater.dhe", undefined, 0.5);
+    expect(hass.callService).toHaveBeenCalledWith("water_heater", "set_temperature", {
+      entity_id: "water_heater.dhe", temperature: 38.5,
     });
   });
 
-  it("normalizes invalid climate bounds and steps consistently", () => {
-    expect(climateTemperatureSettings({ state: "heat", attributes: { min_temp: 60, max_temp: 20, target_temp_step: 0 } }))
+  it("reads the water-heater target attribute and uses its service domain", async () => {
+    const hass = mockHass();
+    const state = { state: "electric", attributes: { target_temperature: 41, min_temp: 30, max_temp: 50, target_temp_step: 0.5 } };
+    expect(waterHeaterTemperatureSettings(state)).toEqual({ target: 41, min: 30, max: 50, step: 0.5 });
+    await adjustWaterHeaterTemperature(hass, "water_heater.dhe", state, 0.5);
+    expect(hass.callService).toHaveBeenCalledWith("water_heater", "set_temperature", {
+      entity_id: "water_heater.dhe", temperature: 41.5,
+    });
+  });
+
+  it("normalizes invalid water-heater bounds and steps consistently", () => {
+    expect(waterHeaterTemperatureSettings({ state: "electric", attributes: { min_temp: 60, max_temp: 20, target_temp_step: 0 } }))
       .toEqual({ target: 38, min: 20, max: 60, step: 0.5 });
   });
 
   it.each([[60, 59.8], [20, 20.2]])("does not round %s outside device bounds", async (target, expected) => {
     const hass = mockHass();
-    await setClimateTemperature(hass, "climate.dhe", {
-      state: "heat", attributes: { min_temp: 20.2, max_temp: 59.8, target_temp_step: 0.5 },
+    await setWaterHeaterTemperature(hass, "water_heater.dhe", {
+      state: "electric", attributes: { min_temp: 20.2, max_temp: 59.8, target_temp_step: 0.5 },
     }, target);
-    expect(hass.callService).toHaveBeenCalledWith("climate", "set_temperature", {
-      entity_id: "climate.dhe", temperature: expected,
+    expect(hass.callService).toHaveBeenCalledWith("water_heater", "set_temperature", {
+      entity_id: "water_heater.dhe", temperature: expected,
     });
   });
 
-  it("rounds and clamps climate setpoints", async () => {
+  it("rounds and clamps water-heater setpoints", async () => {
     const hass = mockHass();
-    await adjustClimateTemperature(
+    await adjustWaterHeaterTemperature(
       hass,
-      "climate.dhe",
+      "water_heater.dhe",
       {
-        state: "heat",
+        state: "electric",
         attributes: { temperature: 59.8, min_temp: 20, max_temp: 60, target_temp_step: 0.5 },
       },
       1,
     );
-    expect(hass.callService).toHaveBeenCalledWith("climate", "set_temperature", {
-      entity_id: "climate.dhe",
+    expect(hass.callService).toHaveBeenCalledWith("water_heater", "set_temperature", {
+      entity_id: "water_heater.dhe",
       temperature: 60,
     });
   });
 
-  it("ignores invalid climate setpoint input", async () => {
+  it("ignores invalid water-heater setpoint input", async () => {
     const hass = mockHass();
-    await setClimateTemperature(hass, "climate.dhe", undefined, Number.NaN);
+    await setWaterHeaterTemperature(hass, "water_heater.dhe", undefined, Number.NaN);
     expect(hass.callService).not.toHaveBeenCalled();
   });
 

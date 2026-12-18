@@ -7,7 +7,7 @@ describe("DheConnectCard radio rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "media_player.radio": entity("playing", {
             friendly_name: "DHE Connect Radio",
             media_title: "DHE Connect Radio Stream",

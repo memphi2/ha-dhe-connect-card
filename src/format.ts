@@ -9,8 +9,6 @@ export {
 } from "./display-text";
 
 const UNAVAILABLE_STATES = new Set(["unavailable"]);
-const HEATING_STATES = new Set(["heat", "heating", "on"]);
-const HEATING_ACTION_STATES = new Set(["heating", "preheating"]);
 
 export function objectIdFromEntityId(entityId: string): string {
   return entityId.includes(".") ? entityId.split(".").slice(1).join(".") : entityId;
@@ -50,17 +48,6 @@ export function entityState(hass: HomeAssistant, entityId?: string): HassEntity 
 
 export function isUnavailable(state?: HassEntity): boolean {
   return !state || UNAVAILABLE_STATES.has(state.state);
-}
-
-export function isHeatingEntityState(state?: HassEntity): boolean {
-  if (!state || isUnavailable(state)) {
-    return false;
-  }
-  const hvacAction = state.attributes.hvac_action;
-  if (typeof hvacAction === "string") {
-    return HEATING_ACTION_STATES.has(hvacAction.toLowerCase());
-  }
-  return HEATING_STATES.has(state.state.toLowerCase());
 }
 
 export function numericState(state?: HassEntity): number | undefined {

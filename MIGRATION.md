@@ -4,8 +4,18 @@
 
 `ha-dhe-connect-card` no longer applies legacy/fallback config migrations.
 Card configs are expected to use the current schema directly.
-Use `ha-dhe-connect` integration version `1.8.4` or newer so the entity surface
-matches this post-legacy baseline.
+Use `ha-dhe-connect` integration version `2.1.0` or newer with Home Assistant
+`2026.10.4` or newer. The integration replaced its `climate` setpoint with a
+`water_heater` entity. Keep the existing `device_id`; discovery will select the
+new entity after the integration upgrade. If `entities.water_heating` explicitly
+points to an old `climate.*` ID, remove that override or select the new
+`water_heater.*` entity in the visual editor. Other dashboard automations using
+the old entity must be changed separately to `water_heater.set_temperature`,
+`water_heater.turn_on` and `water_heater.turn_off`.
+
+If more than one heater matches the selected device, open **Controls** in
+the card editor and select the intended water heater. The card leaves the
+temperature and power controls unavailable until the selection is unique.
 
 ## Required Anchor
 

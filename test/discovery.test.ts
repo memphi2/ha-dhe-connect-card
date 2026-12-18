@@ -7,6 +7,171 @@ import type { HomeAssistant } from "../src/types";
 import { INTEGRATION_DOMAIN } from "../src/types";
 
 describe("discoverEntities", () => {
+  it("uses the longest canonical key only for owned controls after an independent heater rename", () => {
+    const entries = {
+      "water_heater.kitchen": { device_id: "a", translation_key: "water_heating" },
+      "switch.dhe_connect_eco_mode": { device_id: "a", platform: INTEGRATION_DOMAIN },
+      "button.dhe_connect_delete_temperature_memory_3": { device_id: "a" },
+      "switch.unowned_child_safety_active": {},
+      "switch.foreign_brush_timer_active": { device_id: "b" },
+    };
+    const hass = {
+      states: Object.fromEntries(Object.keys(entries).map(id => [id, state("on")])),
+      entities: entries, callService: async () => undefined,
+    };
+    expect(discoverEntities(hass, normalizeConfig({ device_id: "a" })).entityIds).toEqual({
+      water_heating: "water_heater.kitchen", eco_mode: "switch.dhe_connect_eco_mode",
+      delete_temperature_memory_3: "button.dhe_connect_delete_temperature_memory_3",
+    });
+  });
+  it("keeps the heater and eco control after a rename with HA display-registry fields only", () => {
+    const config = normalizeConfig({ device_id: "bath" });
+    const eco = "switch.dhe_connect_eco_mode";
+    for (const heater of ["water_heater.dhe_connect", "water_heater.bathroom"]) {
+      const hass: HomeAssistant = {
+        states: { [heater]: state("electric"), [eco]: state("off") },
+        entities: {
+          [heater]: { device_id: "bath", platform: INTEGRATION_DOMAIN, translation_key: "water_heating" },
+          [eco]: { device_id: "bath", platform: INTEGRATION_DOMAIN, translation_key: "eco_mode" },
+        },
+        callService: async () => undefined,
+      };
+      expect(discoverEntities(hass, config).entityIds).toMatchObject({
+        water_heating: heater, eco_mode: eco,
+      });
+    }
+  });
+  it("binds automatic controls to one heater and respects the registered setting after a rename", () => {
+    const entities = {
+      "water_heater.dhe_a": registry("a", "water_heating"),
+      "water_heater.dhe_b": registry("b", "water_heating"),
+      "switch.eco": registry("a", "eco_mode"),
+      "switch.safety": registry("b", "child_safety_active"),
+      "number.dhe_a_water_price": registry("a", "child_safety_temperature_limit", { translation_key: null }),
+    };
+    const hass = {
+      states: Object.fromEntries(Object.keys(entities).map(id => [id, state("1")])),
+      entities, callService: async () => undefined,
+    };
+    expect(discoverEntities(hass, normalizeConfig({})).entityIds).toEqual({});
+    expect(discoverEntities(hass, normalizeConfig({ device_id: "a" })).entityIds).toEqual({
+      water_heating: "water_heater.dhe_a", eco_mode: "switch.eco",
+      child_safety_temperature_limit: "number.dhe_a_water_price",
+    });
+  });
+  it("does not choose between two plausible price controls", () => {
+    const hass: HomeAssistant = {
+      states: { "water_heater.dhe": state("electric"), "number.dhe_strompreis": state("1"),
+        "number.dhe_electricity_price": state("2") },
+      callService: async () => undefined,
+    };
+    expect(discoverEntities(hass, normalizeConfig({})).entityIds.electricity_price).toBeUndefined();
+  });
+  it("honors an explicit heater override", () => {
+    const hass: HomeAssistant = {
+      states: { "water_heater.a": state("electric"), "water_heater.b": state("electric"), "sensor.a_power": state("5") },
+      entities: { "water_heater.a": registry("a", "water_heating"), "water_heater.b": registry("b", "water_heating"),
+        "sensor.a_power": registry("a", "power") },
+      callService: async () => undefined,
+    };
+    const result = discoverEntities(hass, normalizeConfig({ device_id: "a", entities: { water_heating: "water_heater.b" } }));
+    expect(result.entityIds.water_heating).toBe("water_heater.b");
+  });
+
+  it("ignores an unrelated boiler but not a second plausible DHE when inferring the prefix", () => {
+    const hass: HomeAssistant = {
+      states: {
+        "water_heater.boiler": state("electric"),
+        "water_heater.dhe_a": state("electric"),
+        "sensor.dhe_a_power": state("4"),
+        "number.dhe_a_strompreis": state("1"),
+        "number.dhe_a_wasserpreis": state("2"),
+        "number.dhe_a_co2_emission_factor": state("3"),
+      },
+      callService: async () => undefined,
+    };
+    const config = normalizeConfig({ device_id: "a", entities: { power: "sensor.removed" } });
+    const single = discoverEntities(hass, config);
+    expect(single.entityIds).toMatchObject({
+      electricity_price: "number.dhe_a_strompreis", water_price: "number.dhe_a_wasserpreis",
+      co2_emission: "number.dhe_a_co2_emission_factor",
+    });
+    hass.states["water_heater.dhe_b"] = state("off");
+    const ambiguous = discoverEntities(hass, config);
+    expect(ambiguous.entityIds.electricity_price).toBeUndefined();
+  });
+  it("does not bind another heater's savings inputs when the base lacks a registry entry", () => {
+    const hass: HomeAssistant = {
+      states: {
+        "water_heater.dhe_a": state("electric"),
+        "number.dhe_b_electricity_price": state("1"),
+        "number.dhe_a_water_price": state("2"),
+      },
+      entities: { "number.dhe_b_electricity_price": registry("b", "electricity_price") },
+      callService: async () => undefined,
+    };
+    const result = discoverEntities(hass, normalizeConfig({ entities: { water_heating: "water_heater.dhe_a" } }));
+    expect(result.entityIds.electricity_price).toBeUndefined();
+    expect(result.entityIds.water_price).toBe("number.dhe_a_water_price");
+  });
+  it.each(["electricity_price", "water_price", "co2_emission"])(
+    "does not substitute an unrelated number for missing %s unless explicitly selected",
+    (key) => {
+      const bare = `number.${key}`;
+      const foreign = `number.dhe_bath_${key}`;
+      const hass: HomeAssistant = {
+        states: { "water_heater.dhe_bath": state("electric"), [bare]: state("1"), [foreign]: state("2") },
+        entities: {
+          "water_heater.dhe_bath": registry("bath", "water_heating"),
+          [foreign]: { platform: "template" },
+        },
+        callService: async () => undefined,
+      };
+      expect(discoverEntities(hass, normalizeConfig({ device_id: "bath" })).entityIds[key]).toBeUndefined();
+      expect(discoverEntities(hass, normalizeConfig({ device_id: "bath", entities: { [key]: bare } }))
+        .entityIds[key]).toBe(bare);
+    },
+  );
+  it("resolves the v2.1 water heater and new savings inputs by translation key", () => {
+    const hass: HomeAssistant = {
+      states: {
+        "water_heater.dhe_connect": state("electric"),
+        "number.dhe_electricity_price": state("0.32"),
+        "number.dhe_water_price": state("4.2"),
+        "number.dhe_co2_emission": state("0.12"),
+      },
+      entities: {
+        "water_heater.dhe_connect": registry("dev-a", "water_heating"),
+        "number.dhe_electricity_price": registry("dev-a", "electricity_price"),
+        "number.dhe_water_price": registry("dev-a", "water_price"),
+        "number.dhe_co2_emission": registry("dev-a", "co2_emission"),
+      },
+      callService: async () => undefined,
+    };
+    const discovered = discoverEntities(hass, normalizeConfig({ device_id: "dev-a" }));
+    expect(discovered.baseEntity).toBe("water_heater.dhe_connect");
+    expect(discovered.entityIds.electricity_price).toBe("number.dhe_electricity_price");
+    expect(discovered.entityIds.water_price).toBe("number.dhe_water_price");
+    expect(discovered.entityIds.co2_emission).toBe("number.dhe_co2_emission");
+  });
+
+  it("ignores a stale climate override after the integration changes domain", () => {
+    const hass: HomeAssistant = {
+      states: {
+        "climate.old_setpoint": state("unavailable"),
+        "water_heater.dhe_connect": state("electric"),
+      },
+      entities: {
+        "water_heater.dhe_connect": registry("dev-a", "water_heating"),
+      },
+      callService: async () => undefined,
+    };
+    const discovered = discoverEntities(hass, normalizeConfig({
+      device_id: "dev-a",
+      entities: { water_heating: "climate.old_setpoint" },
+    }));
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect");
+  });
   it("normalizes candidate names once per discovery and observes subsequent changes", () => {
     const friendlyName = vi.fn(() => "Current water flow");
     const hass: HomeAssistant = {
@@ -27,13 +192,13 @@ describe("discoverEntities", () => {
   it("uses registry device and translation keys for translated entity ids", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_verbindungsstatus": state("connected"),
         "sensor.dhe_connect_wasserfluss": state("4.2"),
         "switch.dhe_connect_eco": state("on"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_verbindungsstatus": registry("dev-a", "connection_state"),
         "sensor.dhe_connect_wasserfluss": registry("dev-a", "water_flow"),
         "switch.dhe_connect_eco": registry("dev-a", "eco_mode"),
@@ -43,7 +208,7 @@ describe("discoverEntities", () => {
 
     const discovered = discoverEntities(hass, normalizeConfig({}));
 
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_durchlauferhitzer");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_durchlauferhitzer");
     expect(discovered.entityIds.connection_state).toBe("sensor.dhe_connect_verbindungsstatus");
     expect(discovered.entityIds.water_flow).toBe("sensor.dhe_connect_wasserfluss");
     expect(discovered.entityIds.eco_mode).toBe("switch.dhe_connect_eco");
@@ -54,12 +219,12 @@ describe("discoverEntities", () => {
   it("does not discover entities explicitly hidden by config", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_wasserfluss": state("4.2"),
         "sensor.dhe_connect_innen": state("48.0"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_wasserfluss": registry("dev-a", "water_flow"),
         "sensor.dhe_connect_innen": registry("dev-a", "inlet_temperature"),
       },
@@ -74,7 +239,7 @@ describe("discoverEntities", () => {
     );
 
     expect(discovered.entityIds.water_flow).toBeUndefined();
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_durchlauferhitzer");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_durchlauferhitzer");
     expect(discovered.entityIds.inlet_temperature).toBe("sensor.dhe_connect_innen");
   });
 
@@ -101,12 +266,12 @@ describe("discoverEntities", () => {
   it("ignores explicit overrides with the wrong domain and falls back to discovery", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.not_a_switch": state("on"),
         "switch.dhe_connect_eco": state("on"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.not_a_switch": registry("dev-a", "eco_mode"),
         "switch.dhe_connect_eco": registry("dev-a", "eco_mode"),
       },
@@ -126,12 +291,12 @@ describe("discoverEntities", () => {
   it("does not discover registered entities from another configured device", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_a": state("heat"),
+        "water_heater.dhe_connect_a": state("electric"),
         "sensor.dhe_connect_a_water_flow": state("4.2"),
         "sensor.dhe_connect_b_water_flow": state("9.9"),
       },
       entities: {
-        "climate.dhe_connect_a": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_a": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_a_water_flow": registry("dev-a", "unrelated_water_flow"),
         "sensor.dhe_connect_b_water_flow": registry("dev-b", "water_flow"),
       },
@@ -146,14 +311,14 @@ describe("discoverEntities", () => {
   it("uses the configured device as the discovery scope", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_a": state("heat"),
-        "climate.dhe_connect_b": state("heat"),
+        "water_heater.dhe_connect_a": state("electric"),
+        "water_heater.dhe_connect_b": state("electric"),
         "sensor.dhe_connect_a_water_flow": state("4.2"),
         "sensor.dhe_connect_b_water_flow": state("9.9"),
       },
       entities: {
-        "climate.dhe_connect_a": registry("dev-a", "water_heating"),
-        "climate.dhe_connect_b": registry("dev-b", "water_heating"),
+        "water_heater.dhe_connect_a": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_b": registry("dev-b", "water_heating"),
         "sensor.dhe_connect_a_water_flow": registry("dev-a", "water_flow"),
         "sensor.dhe_connect_b_water_flow": registry("dev-b", "water_flow"),
       },
@@ -163,18 +328,18 @@ describe("discoverEntities", () => {
     const discovered = discoverEntities(hass, normalizeConfig({ device_id: "dev-b" }));
 
     expect(discovered.deviceId).toBe("dev-b");
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_b");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_b");
     expect(discovered.entityIds.water_flow).toBe("sensor.dhe_connect_b_water_flow");
   });
 
   it("resolves an unambiguous device ID split by Home Assistant 2026.8", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_water_heater": state("heat"),
+        "water_heater.dhe_connect_water_heater": state("electric"),
         "sensor.dhe_connect_water_flow": state("4.2"),
       },
       entities: {
-        "climate.dhe_connect_water_heater": registry("split-dhe-device", "water_heating"),
+        "water_heater.dhe_connect_water_heater": registry("split-dhe-device", "water_heating"),
         "sensor.dhe_connect_water_flow": registry("split-dhe-device", "water_flow"),
       },
       devices: {
@@ -193,19 +358,19 @@ describe("discoverEntities", () => {
     );
 
     expect(discovered.deviceId).toBe("split-dhe-device");
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_water_heater");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_water_heater");
     expect(discovered.entityIds.water_flow).toBe("sensor.dhe_connect_water_flow");
   });
 
   it("does not guess between multiple DHE devices after a device split", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_a": state("heat"),
+        "water_heater.dhe_connect_a": state("electric"),
       },
       entities: {
-        "climate.dhe_connect_a": registry("split-dhe-a", "water_heating"),
+        "water_heater.dhe_connect_a": registry("split-dhe-a", "water_heating"),
         // A temporarily inactive second DHE must still keep migration ambiguous.
-        "climate.dhe_connect_b": registry("split-dhe-b", "water_heating"),
+        "water_heater.dhe_connect_b": registry("split-dhe-b", "water_heating"),
       },
       callService: async () => undefined,
     };
@@ -222,13 +387,13 @@ describe("discoverEntities", () => {
   it("skips disabled and hidden registry entities during automatic discovery", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_disabled_water_flow": state("9.9"),
         "sensor.dhe_connect_water_flow": state("4.2"),
         "switch.dhe_connect_hidden_eco": state("on"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_disabled_water_flow": registry("dev-a", "water_flow", {
           disabled_by: "user",
         }),
@@ -249,11 +414,11 @@ describe("discoverEntities", () => {
   it("keeps diagnostic registry fallbacks even when entities are integration-disabled", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_connection_state": state("connected"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_connection_state": registry("dev-a", "connection_state"),
         "sensor.dhe_connect_nominal_power": registry("dev-a", "nominal_power", {
           disabled_by: "integration",
@@ -271,11 +436,11 @@ describe("discoverEntities", () => {
   it("does not reuse one enabled same-device sensor for unrelated inactive keys", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_aktueller_stromverbrauch": state("11"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_aktueller_stromverbrauch": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -294,7 +459,7 @@ describe("discoverEntities", () => {
     const hass = {
       states: null,
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
       },
       callService: async () => undefined,
     } as unknown as HomeAssistant;
@@ -305,14 +470,14 @@ describe("discoverEntities", () => {
     expect(discovered.deviceId).toBe("dev-a");
   });
 
-  it("discovers the base climate entity without a configured entity anchor", () => {
+  it("discovers the base water heater entity without a configured entity anchor", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
         "sensor.dhe_connect_wasserfluss": state("4.2"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
         "sensor.dhe_connect_wasserfluss": registry("dev-a", "water_flow"),
       },
       callService: async () => undefined,
@@ -320,39 +485,39 @@ describe("discoverEntities", () => {
 
     const discovered = discoverEntities(hass, normalizeConfig({}));
 
-    expect(discovered.baseEntity).toBe("climate.dhe_connect_durchlauferhitzer");
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_durchlauferhitzer");
+    expect(discovered.baseEntity).toBe("water_heater.dhe_connect_durchlauferhitzer");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_durchlauferhitzer");
     expect(discovered.entityIds.water_flow).toBe("sensor.dhe_connect_wasserfluss");
   });
 
   it("falls back to discovery when the explicit water heating override is stale", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
       },
       entities: {
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
       },
       callService: async () => undefined,
     };
 
     const discovered = discoverEntities(
       hass,
-      normalizeConfig({ entities: { water_heating: "climate.old_dhe" } }),
+      normalizeConfig({ entities: { water_heating: "water_heater.old_dhe" } }),
     );
 
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_durchlauferhitzer");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_durchlauferhitzer");
   });
 
   it("falls back to discovery when the explicit water heating override has the wrong domain", () => {
     const hass: HomeAssistant = {
       states: {
-        "sensor.not_a_climate": state("heat"),
-        "climate.dhe_connect_durchlauferhitzer": state("heat"),
+        "sensor.not_a_climate": state("electric"),
+        "water_heater.dhe_connect_durchlauferhitzer": state("electric"),
       },
       entities: {
         "sensor.not_a_climate": registry("dev-a", "water_heating"),
-        "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+        "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
       },
       callService: async () => undefined,
     };
@@ -362,13 +527,13 @@ describe("discoverEntities", () => {
       normalizeConfig({ entities: { water_heating: "sensor.not_a_climate" } }),
     );
 
-    expect(discovered.entityIds.water_heating).toBe("climate.dhe_connect_durchlauferhitzer");
+    expect(discovered.entityIds.water_heating).toBe("water_heater.dhe_connect_durchlauferhitzer");
   });
 
   it("falls back to key suffixes without registry metadata", () => {
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe_connect_setpoint": state("heat"),
+        "water_heater.dhe_connect_setpoint": state("electric"),
         "sensor.dhe_connect_water_flow": state("4.7"),
         "number.dhe_connect_bath_fill_target_volume": state("120"),
       },
@@ -404,9 +569,9 @@ describe("DiscoveryCache", () => {
   it("detects added and removed states without a registry update", () => {
     const config = normalizeConfig({ device_id: "dev-a" });
     const hass: HomeAssistant = {
-      states: { "climate.dhe": state("heat") },
+      states: { "water_heater.dhe": state("electric") },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -415,7 +580,7 @@ describe("DiscoveryCache", () => {
     expect(cache.get(hass, config).entityIds.power).toBeUndefined();
     hass.states = { ...hass.states, "sensor.power": state("1") };
     expect(cache.get(hass, config).entityIds.power).toBe("sensor.power");
-    hass.states = { "climate.dhe": state("heat") };
+    hass.states = { "water_heater.dhe": state("electric") };
     expect(cache.get(hass, config).entityIds.power).toBeUndefined();
   });
 
@@ -423,11 +588,11 @@ describe("DiscoveryCache", () => {
     const config = normalizeConfig({ device_id: "dev-a" });
     const hass: HomeAssistant = {
       states: {
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
         "sensor.power": state("10"),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -449,11 +614,11 @@ describe("DiscoveryCache", () => {
     const config = normalizeConfig({ device_id: "dev-a" });
     const firstHass: HomeAssistant = {
       states: {
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
         "sensor.power": state("10"),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -461,7 +626,7 @@ describe("DiscoveryCache", () => {
     const secondHass: HomeAssistant = {
       ...firstHass,
       states: {
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
         "sensor.power": state("12"),
       },
     };
@@ -477,10 +642,10 @@ describe("DiscoveryCache", () => {
     const config = normalizeConfig({ device_id: "dev-a" });
     const firstHass: HomeAssistant = {
       states: {
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
       },
       callService: async () => undefined,
     };
@@ -508,11 +673,11 @@ describe("DiscoveryCache", () => {
     const config = normalizeConfig({ device_id: "dev-a" });
     const firstHass: HomeAssistant = {
       states: {
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
         "sensor.power": state("10"),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -521,11 +686,11 @@ describe("DiscoveryCache", () => {
       ...firstHass,
       states: {
         "sensor.power": state("10"),
-        "climate.dhe": state("heat"),
+        "water_heater.dhe": state("electric"),
       },
       entities: {
         "sensor.power": registry("dev-a", "power"),
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
       },
     };
     const cache = new DiscoveryCache();

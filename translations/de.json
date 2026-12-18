@@ -227,7 +227,7 @@
     "support": {
       "check": {
         "active_entities": "Aktive Entitäten",
-        "base_entity": "Basis-Klimaentität",
+        "base_entity": "Warmwasserbereiter-Entität",
         "custom_element": "Karten-Custom-Element",
         "device": "Ausgewähltes Gerät",
         "device_registry": "Geräte-Registry",
@@ -302,6 +302,7 @@
     "brush_timer_remaining": "Zahnbürsten-Timer verbleibend",
     "child_safety_active": "Kindersicherung",
     "child_safety_temperature_limit": "Temperaturgrenze Kindersicherung",
+    "co2_emission": "CO2-Emissionsfaktor",
     "connection_state": "Verbindungsstatus",
     "controlunit_name": "Gerätename",
     "device_info": "Geräteinfo",
@@ -309,6 +310,7 @@
     "disconnect_radio_pairing": "Radio-Kopplung trennen",
     "eco_flow_limit": "Eco-Durchflussgrenze",
     "eco_mode": "Eco-Modus",
+    "electricity_price": "Strompreis",
     "energy_consumption_total": "Energieverbrauch gesamt",
     "energy_consumption_week": "Energieverbrauch Woche",
     "energy_consumption_year": "Energieverbrauch Jahr",
@@ -358,6 +360,7 @@
     "water_consumption_year": "Wasserverbrauch Jahr",
     "water_flow": "Aktueller Wasserfluss",
     "water_heating": "Warmwasser",
+    "water_price": "Wasserpreis",
     "weather": "Wetter",
     "weather_location": "Wetterstandort",
     "wellness_circulation_boost": "Kreislauf-Boost",

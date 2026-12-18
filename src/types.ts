@@ -6,7 +6,7 @@ export const INTEGRATION_DOMAIN = "stiebel_dhe_connect";
 export type EntityDomain =
   | "binary_sensor"
   | "button"
-  | "climate"
+  | "water_heater"
   | "media_player"
   | "number"
   | "select"
@@ -187,6 +187,7 @@ export interface EntityDefinition {
 
 export interface DiscoveredEntities {
   baseEntity?: string;
+  ambiguousHeater?: boolean;
   configEntryId?: string;
   deviceId?: string;
   entityIds: Record<EntityKey, string>;

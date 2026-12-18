@@ -18,7 +18,7 @@ const ENTITY_KEY_SET = new Set<string>(Object.keys(ENTITY_DEFINITION_BY_KEY));
 const ENTITY_DOMAIN_SET = new Set<string>([
   "binary_sensor",
   "button",
-  "climate",
+  "water_heater",
   "media_player",
   "number",
   "select",

@@ -295,7 +295,7 @@ export const componentStyles = css`
   .entity-row.busy,
   .media-row.busy,
   .memory-row.busy,
-  .climate-control.busy,
+  .water-heater-control.busy,
   .inline-control.busy,
   .service-box.busy {
     border-color: color-mix(in srgb, var(--primary-color) 36%, var(--dhe-row-border));
@@ -447,7 +447,7 @@ export const componentStyles = css`
     accent-color: var(--primary-color);
   }
 
-  .climate-control {
+  .water-heater-control {
     flex-wrap: wrap;
     margin-bottom: 8px;
     box-sizing: border-box;

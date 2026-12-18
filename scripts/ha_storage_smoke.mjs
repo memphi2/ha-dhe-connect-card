@@ -32,8 +32,8 @@ async function checkEntityRegistry() {
   if (!dheEntities.length) {
     throw new Error("no stiebel_dhe_connect entities found");
   }
-  if (!enabled.some((entry) => String(entry.entity_id || "").startsWith("climate."))) {
-    throw new Error("no enabled DHE climate entity found");
+  if (!enabled.some((entry) => String(entry.entity_id || "").startsWith("water_heater."))) {
+    throw new Error("no enabled DHE water_heater entity found");
   }
   if (
     !enabled.some((entry) =>

@@ -139,6 +139,9 @@ export class DheConnectCardEditor extends LitElement {
     const activeEntityKeys = this._activeEntityKeys();
     const hiddenEntityKeys = new Set(this._config.hide_entities);
     const pinnedEntityKeys = this._pinnedEntityKeys(hiddenEntityKeys);
+    if (this.hass && this._discoveryCache.get(this.hass, this._config).ambiguousHeater) {
+      pinnedEntityKeys.add("water_heating");
+    }
     const orderingContext = this._orderingContext(activeEntityKeys);
     return html`
       <div class="editor">

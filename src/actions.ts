@@ -1,7 +1,6 @@
 import {
   clamp,
   numericAttribute,
-  numericState,
   parseFiniteNumber,
   roundToStep,
 } from "./format";
@@ -60,7 +59,7 @@ export async function callEntityService(
   });
 }
 
-export async function setClimateTemperature(
+export async function setWaterHeaterTemperature(
   hass: HomeAssistant,
   entityId: string,
   state: HassEntity | undefined,
@@ -69,27 +68,27 @@ export async function setClimateTemperature(
   if (!Number.isFinite(target)) {
     return undefined;
   }
-  const { min, max, step } = climateTemperatureSettings(state);
+  const { min, max, step } = waterHeaterTemperatureSettings(state);
   const temperature = clamp(roundToStep(clamp(target, min, max), step), min, max);
   return callEntityService(hass, entityId, "set_temperature", { temperature });
 }
 
-export async function adjustClimateTemperature(
+export async function adjustWaterHeaterTemperature(
   hass: HomeAssistant,
   entityId: string,
   state: HassEntity | undefined,
   delta: number,
 ): Promise<unknown> {
-  const { target } = climateTemperatureSettings(state);
-  return setClimateTemperature(hass, entityId, state, target + delta);
+  const { target } = waterHeaterTemperatureSettings(state);
+  return setWaterHeaterTemperature(hass, entityId, state, target + delta);
 }
 
-export function climateTemperatureSettings(state: HassEntity | undefined) {
+export function waterHeaterTemperatureSettings(state: HassEntity | undefined) {
   const min = numericAttribute(state, "min_temp") ?? 20;
   const max = numericAttribute(state, "max_temp") ?? 60;
   const step = numericAttribute(state, "target_temp_step") ?? 0.5;
   return {
-    target: numericAttribute(state, "temperature") ?? numericState(state) ?? 38,
+    target: numericAttribute(state, "temperature") ?? numericAttribute(state, "target_temperature") ?? 38,
     min: min <= max ? min : 20,
     max: min <= max ? max : 60,
     step: step > 0 ? step : 0.5,

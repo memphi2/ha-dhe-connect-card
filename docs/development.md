@@ -112,13 +112,13 @@ machine-dependent timing thresholds.
 | Check | Evidence | Not covered |
 | --- | --- | --- |
 | `npm run compat` | Metadata, bundle, source-map and release-document consistency. | HA runtime behavior. |
-| `npm run test` | Unit and jsdom regressions, including missing climate targets, pending gestures on config changes and empty section selections. | Real device responses or native HA component behavior. |
+| `npm run test` | Unit and jsdom regressions, including missing water-heater targets, pending gestures on config changes and empty section selections. | Real device responses or native HA component behavior. |
 | `npm run render-smoke` | Card layout, focus, help popovers and interactions with synthetic states and minimal HA element stubs. | Native HA picker/switch implementation. |
 | `npm run ha:components-smoke` | Original HA components in Chromium with synthetic registry/API/context data. | A running HA backend, device services or Marketplace installation. |
 | `npm run ha:storage-smoke -- test/fixtures/ha-config` | Storage fixture shape and registry mapping. | Live registry contents. |
 | Live smoke/entity audit | The explicitly selected private test environment. | Other HA versions or devices. |
 
-The original-component test covers the HA 2026.4.0 frontend (`20260325.5`)
+The original-component test includes the older HA 2026.4.0 frontend (`20260325.5`)
 and package `20261028.3`. It types into native text controls, changes a device
 and an entity override through the real pickers, checks switch-label visibility
 and single-toggle behavior, and exercises keyboard switching and help dismissal
@@ -282,7 +282,7 @@ npm run ha:live-entity-audit -- /path/to/ha/config
 | `src/perf.ts` | Development-only timing helper for render-adjacent instrumentation. |
 | `src/display-text.ts` | Prefix cleanup, display labels and state formatting. |
 | `src/interaction-controller.ts` | Tap, double-tap and hold handling. |
-| `src/actions.ts` | Home Assistant service-call helpers and shared climate bounds/defaults for controls. |
+| `src/actions.ts` | Home Assistant service-call helpers and shared water-heater bounds/defaults for controls. |
 | `src/icon-visuals.ts` | Icon color and animation classification. |
 | `src/layout.ts` | Layout mode, tile sizing and card-size helpers. |
 | `src/overview-engine.ts` | Pure overview tile model for groups, conditions, trends, delta values and sparklines. |

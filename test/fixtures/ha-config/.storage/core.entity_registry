@@ -5,7 +5,7 @@
   "data": {
     "entities": [
       {
-        "entity_id": "climate.dhe_connect_durchlauferhitzer",
+        "entity_id": "water_heater.dhe_connect_durchlauferhitzer",
         "platform": "stiebel_dhe_connect",
         "device_id": "device-1",
         "translation_key": "water_heating",

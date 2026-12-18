@@ -3,13 +3,13 @@ import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { repeat } from "lit/directives/repeat.js";
 import {
-  adjustClimateTemperature,
+  adjustWaterHeaterTemperature,
   callEntityService,
   callWeatherService,
-  climateTemperatureSettings,
+  waterHeaterTemperatureSettings,
   selectOption,
   serviceForToggle,
-  setClimateTemperature,
+  setWaterHeaterTemperature,
   setMediaVolume,
   setNumberValue,
   setTextValue,
@@ -34,7 +34,6 @@ import {
   displayState,
   entityState,
   friendlyName,
-  isHeatingEntityState,
   isUnavailable,
   normalizeDisplayText,
   numericAttribute,
@@ -182,12 +181,12 @@ export class DheConnectCard extends LitElement {
 
     const discovered = measure("discovery", () => this._discoverEntities());
     const entityFor = this._entityResolver(discovered);
-    const climate = entityFor("water_heating");
-    const climateEntityId = climate.entityId;
+    const waterHeater = entityFor("water_heating");
+    const waterHeaterEntityId = waterHeater.entityId;
     const title = cardDisplayTitle(
       this._config.name,
-      climate.definition,
-      climate.state,
+      waterHeater.definition,
+      waterHeater.state,
       this.hass,
     );
 
@@ -203,18 +202,18 @@ export class DheConnectCard extends LitElement {
       <ha-card class=${this._cardClass()} style=${this._cardStyle()}>
         <header>
           ${this._renderActionButton(
-            climateEntityId,
+            waterHeaterEntityId,
             "title-block entity-action",
             title,
             html`
-              <div class=${this._headerIconClass(climate.state)}><ha-icon icon="mdi:water-thermometer"></ha-icon></div>
+              <div class="primary ${this._iconBubbleClass(waterHeater.definition, waterHeater.state)}"><ha-icon icon="mdi:water-thermometer"></ha-icon></div>
               <div>
                 <h2>${title}</h2>
                 <p>${this._statusText(discovered, entityFor)}</p>
               </div>
             `,
           )}
-          ${this._renderHeaderTemperature(climate.state, climateEntityId)}
+          ${this._renderHeaderTemperature(waterHeater.state, waterHeaterEntityId)}
         </header>
         ${this._errorMessage
           ? html`<div class="error-banner" role="alert">${this._errorMessage}</div>`
@@ -314,7 +313,7 @@ export class DheConnectCard extends LitElement {
       entity: (_discovered, key) => entityFor(key),
       canRender: (definition, state) => this._canRender(definition, state),
       iconBubbleClass: (definition, state) => this._iconBubbleClass(definition, state),
-      renderClimateControl: (entityId, state) => this._climateControl(entityId, state),
+      renderWaterHeaterControl: (entityId, state) => this._waterHeaterControl(entityId, state),
       renderRowControl: (definition, entityId, state) =>
         this._rowControl(definition, entityId, state),
       isActionBusy: (key) => this._isActionBusy(key),
@@ -373,7 +372,7 @@ export class DheConnectCard extends LitElement {
   }
 
   private _renderHeaderTemperature(state?: HassEntity, entityId?: string) {
-    const target = numericAttribute(state, "temperature");
+    const target = numericAttribute(state, "temperature") ?? numericAttribute(state, "target_temperature");
     const current = numericAttribute(state, "current_temperature");
     const ariaLabel =
       target !== undefined
@@ -466,8 +465,8 @@ export class DheConnectCard extends LitElement {
           this._isEntityRenderable(entityFor, key),
         );
       case "controls": {
-        const climate = entityFor("water_heating");
-        return Boolean(climate.entityId && climate.state) ||
+        const waterHeater = entityFor("water_heating");
+        return Boolean(waterHeater.entityId && waterHeater.state) ||
           this._hasRenderableEntity(entityFor, CONTROL_AND_WELLNESS_KEYS);
       }
       case "bath":
@@ -517,14 +516,14 @@ export class DheConnectCard extends LitElement {
     return this._canRender(item.definition, item.state);
   }
 
-  private _climateControl(entityId: string, state: HassEntity) {
-    const { target, min, max, step } = climateTemperatureSettings(state);
+  private _waterHeaterControl(entityId: string, state: HassEntity) {
+    const { target, min, max, step } = waterHeaterTemperatureSettings(state);
     const temperatureBusy = this._isServiceBusy(entityId, "set_temperature");
     const toggleService = state.state === "off" ? "turn_on" : "turn_off";
     const toggleBusy = this._isServiceBusy(entityId, toggleService);
     const busy = this._isEntityBusy(entityId);
     return html`
-      <div class="climate-control ${busy ? "busy" : ""}" aria-busy=${String(busy)}>
+      <div class="water-heater-control ${busy ? "busy" : ""}" aria-busy=${String(busy)}>
         <button class="icon" type="button" title=${localize(this.hass, "tooltip.decrease")} aria-label=${localize(this.hass, "tooltip.decrease")} ?disabled=${temperatureBusy} aria-busy=${String(temperatureBusy)} @click=${() => this._adjustTemp(entityId, state, -step)}>
           <ha-icon icon="mdi:minus"></ha-icon>
         </button>
@@ -539,13 +538,13 @@ export class DheConnectCard extends LitElement {
             aria-label=${localize(this.hass, "label.target")}
             ?disabled=${temperatureBusy}
             aria-busy=${String(temperatureBusy)}
-            @change=${(event: Event) => this._setClimateFromInput(entityId, state, event)}
+            @change=${(event: Event) => this._setWaterHeaterFromInput(entityId, state, event)}
           />
         </div>
         <button class="icon" type="button" title=${localize(this.hass, "tooltip.increase")} aria-label=${localize(this.hass, "tooltip.increase")} ?disabled=${temperatureBusy} aria-busy=${String(temperatureBusy)} @click=${() => this._adjustTemp(entityId, state, step)}>
           <ha-icon icon="mdi:plus"></ha-icon>
         </button>
-        <button class="chip" type="button" ?disabled=${toggleBusy} aria-busy=${String(toggleBusy)} @click=${() => this._toggleClimate(entityId, state)}>
+        <button class="chip" type="button" ?disabled=${toggleBusy} aria-busy=${String(toggleBusy)} @click=${() => this._toggleWaterHeater(entityId, state)}>
           ${state.state === "off"
             ? localize(this.hass, "button.turn_on")
             : localize(this.hass, "button.turn_off")}
@@ -694,21 +693,6 @@ export class DheConnectCard extends LitElement {
     return iconVisualClass(definition, state, this._config.show_icon_animations);
   }
 
-  private _headerIconClass(state?: HassEntity): string {
-    const heating = isHeatingEntityState(state);
-    const tone = heating ? "hot" : "water";
-    return [
-      "icon-bubble",
-      "primary",
-      tone,
-      "motion-heat",
-      heating ? "active" : "",
-      heating && this._config.show_icon_animations ? "animated" : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-  }
-
   private _handleTapAction(event: Event, entityId: string | undefined): void {
     this._actions.handleClick(event, this._interactionOptions(entityId));
   }
@@ -809,7 +793,7 @@ export class DheConnectCard extends LitElement {
     await this._runEntityService(entityId, service);
   }
 
-  private async _toggleClimate(entityId: string, state: HassEntity): Promise<void> {
+  private async _toggleWaterHeater(entityId: string, state: HassEntity): Promise<void> {
     const service = state.state === "off" ? "turn_on" : "turn_off";
     await this._runEntityService(entityId, service);
   }
@@ -835,17 +819,17 @@ export class DheConnectCard extends LitElement {
 
   private async _adjustTemp(entityId: string, state: HassEntity, delta: number): Promise<void> {
     await this._runServiceCall(serviceActionKey(entityId, "set_temperature"), () =>
-      adjustClimateTemperature(this.hass!, entityId, state, delta),
+      adjustWaterHeaterTemperature(this.hass!, entityId, state, delta),
     );
   }
 
-  private async _setClimateFromInput(
+  private async _setWaterHeaterFromInput(
     entityId: string,
     state: HassEntity,
     event: Event,
   ): Promise<void> {
     await this._runServiceCall(serviceActionKey(entityId, "set_temperature"), () =>
-      setClimateTemperature(
+      setWaterHeaterTemperature(
         this.hass!,
         entityId,
         state,

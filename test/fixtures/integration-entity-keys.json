@@ -112,10 +112,6 @@
     "key": "temperature_memory_9"
   },
   {
-    "domain": "climate",
-    "key": "water_heating"
-  },
-  {
     "domain": "media_player",
     "key": "radio"
   },
@@ -133,11 +129,23 @@
   },
   {
     "domain": "number",
+    "key": "co2_emission"
+  },
+  {
+    "domain": "number",
     "key": "eco_flow_limit"
   },
   {
     "domain": "number",
+    "key": "electricity_price"
+  },
+  {
+    "domain": "number",
     "key": "shower_timer_duration"
+  },
+  {
+    "domain": "number",
+    "key": "water_price"
   },
   {
     "domain": "number",
@@ -474,6 +482,10 @@
   {
     "domain": "text",
     "key": "temperature_memory_9_name"
+  },
+  {
+    "domain": "water_heater",
+    "key": "water_heating"
   },
   {
     "domain": "weather",
