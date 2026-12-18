@@ -257,7 +257,7 @@ function isActiveIcon(definition: EntityDefinition, state: HassEntity): boolean 
   if (definition.domain === "button") {
     return false;
   }
-  if (definition.domain === "climate") {
+  if (definition.domain === "water_heater") {
     return isHeatingEntityState(state);
   }
   return true;
@@ -277,7 +277,7 @@ function shouldAnimateIcon(definition: EntityDefinition, state?: HassEntity): bo
   if (definition.domain === "media_player") {
     return isActiveMediaPlayer(state);
   }
-  if (definition.domain === "climate") {
+  if (definition.domain === "water_heater") {
     return isHeatingEntityState(state);
   }
   if (definition.domain === "weather") {

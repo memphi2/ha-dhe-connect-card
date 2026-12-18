@@ -10,7 +10,7 @@ import {
 describe("HA live entity audit helpers", () => {
   it("ignores fallback update entities that only describe the integration package", () => {
     const states = [
-      state("climate.dhe_water_heating", "heat", "DHE Connect Durchlauferhitzer"),
+      state("water_heater.dhe_water_heating", "heat", "DHE Connect Durchlauferhitzer"),
       state("sensor.dhe_water_flow", "2.4", "DHE Connect Wasserdurchfluss"),
       state("update.stiebel_dhe_connect_update", "off", "Stiebel DHE Connect Update"),
     ];
@@ -18,19 +18,19 @@ describe("HA live entity audit helpers", () => {
     expect(isAuditableFallbackDheState(states[2])).toBe(false);
     expect(auditDheStates(states, [])).toEqual([states[0], states[1]]);
     expect([...domainCounts(auditDheStates(states, [])).keys()]).toEqual([
-      "climate",
+      "water_heater",
       "sensor",
     ]);
   });
 
   it("uses the registry as the authoritative live integration surface when present", () => {
     const states = [
-      state("climate.dhe_water_heating", "heat", "DHE Connect Durchlauferhitzer"),
+      state("water_heater.dhe_water_heating", "heat", "DHE Connect Durchlauferhitzer"),
       state("sensor.dhe_water_flow", "2.4", "DHE Connect Wasserdurchfluss"),
       state("update.stiebel_dhe_connect_update", "off", "Stiebel DHE Connect Update"),
     ];
     const registry = [
-      registryEntity("climate.dhe_water_heating", "water_heating"),
+      registryEntity("water_heater.dhe_water_heating", "water_heating"),
       registryEntity("update.stiebel_dhe_connect_update", "firmware", {
         disabled_by: "config_entry",
       }),
@@ -38,11 +38,11 @@ describe("HA live entity audit helpers", () => {
 
     expect(auditDheStates(states, registry)).toEqual([states[0], states[2]]);
     expect([...domainCounts(auditDheStates(states, registry)).keys()]).toEqual([
-      "climate",
+      "water_heater",
       "update",
     ]);
     expect(integrationKeySet(registry)).toEqual(
-      new Set(["climate.water_heating", "update.firmware"]),
+      new Set(["water_heater.water_heating", "update.firmware"]),
     );
   });
 

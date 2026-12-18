@@ -19,7 +19,7 @@ only for an unambiguous single-DHE setup. With multiple registered DHE devices, 
 save the device again in the visual editor.
 Legacy top-level `entity` anchors are not migrated; see
 [../MIGRATION.md](../MIGRATION.md).
-Use this card with `ha-dhe-connect >= 1.8.4` so the expected entity names are
+Use this card with `ha-dhe-connect >= 2.1.0` so the expected entity names are
 available.
 
 ## Full Example
@@ -78,7 +78,7 @@ double_tap_action:
 | --- | --- | --- | --- |
 | `type` | string | required | Must be `custom:dhe-connect-card`. |
 | `device_id` | string | unset | Required in the visual editor; selects the HA device used to scope entity discovery. |
-| `name` | string/object | cleaned climate name | Card title override. Non-string Home Assistant name configs are preserved. |
+| `name` | string/object | cleaned water-heater name | Card title override. Non-string Home Assistant name configs are preserved. |
 | `layout_mode` | enum | `auto` | Dashboard section flow: `auto`, `mini`, `tablet`, `panel` or `kiosk`. |
 | `tile_size` | enum | `auto` | Dynamic overview and display tile sizing: `auto`, `compact`, `normal` or `large`. |
 | `show_unavailable` | boolean | `false` | Shows unavailable entities instead of hiding them. |
@@ -438,11 +438,14 @@ and stores unchecked rows in `hide_entities`. Empty entity groups are hidden.
 
 | Key | Domain | Description |
 | --- | --- | --- |
-| `water_heating` | climate | Main water-heating climate entity. |
+| `water_heating` | water_heater | Main water-heating entity. |
 | `eco_mode` | switch | Eco mode. |
 | `child_safety_active` | switch | Child safety state. |
 | `child_safety_temperature_limit` | number | Child safety temperature limit. |
 | `eco_flow_limit` | number | Eco flow limit. |
+| `electricity_price` | number | Electricity price used by device savings calculations. |
+| `water_price` | number | Water price used by device savings calculations. |
+| `co2_emission` | number | CO2 emission factor used by device savings calculations. |
 | `bridge_temperature_maximum` | button | Temporarily overrides the maximum temperature for five minutes. |
 | `wellness_cold_prevention` | switch | Cold prevention program. |
 | `wellness_winter_pick_me_up` | switch | Winter pick-me-up program. |

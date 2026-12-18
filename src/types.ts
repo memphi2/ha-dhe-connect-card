@@ -6,7 +6,7 @@ export const INTEGRATION_DOMAIN = "stiebel_dhe_connect";
 export type EntityDomain =
   | "binary_sensor"
   | "button"
-  | "climate"
+  | "water_heater"
   | "media_player"
   | "number"
   | "select"

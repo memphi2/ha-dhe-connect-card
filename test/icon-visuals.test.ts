@@ -108,21 +108,16 @@ describe("icon visuals", () => {
     }
   });
 
-  it("uses climate hvac_action for active water-heating visuals", () => {
+  it("uses the water-heater operation mode for active visuals", () => {
     const waterHeating = definition("water_heating");
 
-    expect(iconVisualState(waterHeating, state("heat", { hvac_action: "heating" })).tone).toBe(
-      "hot",
-    );
-    expect(iconVisualState(waterHeating, state("heat", { hvac_action: "preheating" })).tone).toBe(
-      "hot",
-    );
-    expect(iconVisualState(waterHeating, state("heat")).tone).toBe("hot");
-    expect(iconVisualState(waterHeating, state("heat", { hvac_action: "idle" })).tone).toBe(
+    expect(iconVisualState(waterHeating, state("electric")).tone).toBe("hot");
+    expect(iconVisualState(waterHeating, state("electric")).animated).toBe(true);
+    expect(iconVisualState(waterHeating, state("off")).tone).toBe(
       "water",
     );
     expect(
-      iconVisualState(waterHeating, state("heat", { hvac_action: "idle" })).animated,
+      iconVisualState(waterHeating, state("off")).animated,
     ).toBe(false);
   });
 });

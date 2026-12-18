@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { entity, renderCard, text, visibleText } from "./helpers/card";
 
 describe("DheConnectCard visual rendering", () => {
-  it("cleans the default card title from the climate friendly name", async () => {
+  it("cleans the default card title from the water-heater friendly name", async () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", {
+          "water_heater.dhe": entity("electric", {
             friendly_name: "DHE Connect: Bathroom heater",
             temperature: 42,
           }),
@@ -26,7 +26,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", {
             friendly_name: "DHE Connect Water flow",
             unit_of_measurement: "l/min",
@@ -53,7 +53,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.outlet_temperature": entity("41", {
             friendly_name: "Outlet temperature",
             unit_of_measurement: "°C",
@@ -76,7 +76,7 @@ describe("DheConnectCard visual rendering", () => {
     const okCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.error_status": entity("0", { friendly_name: "Error status" }),
         },
         callService: async () => undefined,
@@ -95,7 +95,7 @@ describe("DheConnectCard visual rendering", () => {
     const alarmCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.error_status": entity("target_below_inlet", { friendly_name: "Error status" }),
         },
         callService: async () => undefined,
@@ -114,11 +114,11 @@ describe("DheConnectCard visual rendering", () => {
     ).toBeTruthy();
   });
 
-  it("uses a warm water-heating header tone while heating", async () => {
+  it("uses a warm water-heating header tone while enabled", async () => {
     const activeCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { hvac_action: "heating", temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -133,28 +133,10 @@ describe("DheConnectCard visual rendering", () => {
       ),
     ).toBeTruthy();
 
-    const preheatingCard = await renderCard(
-      {
-        states: {
-          "climate.dhe": entity("heat", { hvac_action: "preheating", temperature: 42 }),
-        },
-        callService: async () => undefined,
-      },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      preheatingCard.shadowRoot?.querySelector(
-        "header .icon-bubble.primary.animated.hot.motion-heat.active",
-      ),
-    ).toBeTruthy();
-
     const fallbackCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -169,28 +151,10 @@ describe("DheConnectCard visual rendering", () => {
       ),
     ).toBeTruthy();
 
-    const idleCard = await renderCard(
-      {
-        states: {
-          "climate.dhe": entity("heat", { hvac_action: "idle", temperature: 42 }),
-        },
-        callService: async () => undefined,
-      },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      idleCard.shadowRoot?.querySelector("header .icon-bubble.primary.water.motion-heat"),
-    ).toBeTruthy();
-    expect(idleCard.shadowRoot?.querySelector("header .icon-bubble.primary.hot")).toBeFalsy();
-    expect(idleCard.shadowRoot?.querySelector("header .icon-bubble.primary.animated")).toBeFalsy();
-
     const offCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("off", { temperature: 42 }),
+          "water_heater.dhe": entity("off", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -206,7 +170,7 @@ describe("DheConnectCard visual rendering", () => {
     const unavailableCard = await renderCard(
       {
         states: {
-          "climate.dhe": entity("unavailable", { temperature: 42 }),
+          "water_heater.dhe": entity("unavailable", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -225,7 +189,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { hvac_action: "heating", temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
           "switch.eco": entity("on"),
         },
@@ -254,7 +218,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.wellness_circulation": entity("on"),
         },
         locale: { language: "de" },
@@ -291,7 +255,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("on"),
           "switch.bath_fill": entity("off"),
           "switch.brush_timer": entity("on"),
@@ -347,7 +311,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("on", { friendly_name: "Eco mode" }),
         },
         callService: async () => undefined,
@@ -367,7 +331,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { hvac_action: "heating", temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("on", { friendly_name: "Eco mode" }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
         },
@@ -392,7 +356,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("off", { friendly_name: "Eco mode" }),
         },
         callService: async () => undefined,

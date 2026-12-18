@@ -181,11 +181,11 @@ describe("DheConnectCardEditor", () => {
         },
       },
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
       },
       callService: async () => undefined,
@@ -258,7 +258,7 @@ describe("DheConnectCardEditor", () => {
     expect(picker.selector).toEqual({
       device: {
         filter: [{ integration: "stiebel_dhe_connect" }],
-        entity: [{ domain: "climate" }],
+        entity: [{ domain: "water_heater" }],
       },
     });
 
@@ -809,13 +809,13 @@ describe("DheConnectCardEditor", () => {
     const editor = document.createElement("dhe-connect-card-editor") as DheConnectCardEditor;
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
         "sensor.stiebel_eltron_dhe_power": entity("0"),
         "sensor.stiebel_eltron_dhe_device_status": entity("Connected"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
         "sensor.stiebel_eltron_dhe_power": {
           ...registry("device-a", "power"),
@@ -846,12 +846,12 @@ describe("DheConnectCardEditor", () => {
     editor.addEventListener("config-changed", listener);
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
         "sensor.stiebel_eltron_dhe_power": entity("0"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
         "sensor.stiebel_eltron_dhe_power": {
           ...registry("device-a", "power"),
@@ -881,13 +881,13 @@ describe("DheConnectCardEditor", () => {
     editor.addEventListener("config-changed", listener);
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
         "sensor.stiebel_eltron_dhe_power": entity("0"),
         "sensor.stiebel_eltron_dhe_device_status": entity("Connected"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
         "sensor.stiebel_eltron_dhe_power": {
           ...registry("device-a", "power"),
@@ -923,12 +923,12 @@ describe("DheConnectCardEditor", () => {
     const editor = document.createElement("dhe-connect-card-editor") as DheConnectCardEditor;
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
         "sensor.stiebel_eltron_dhe_power": entity("0"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
         "sensor.stiebel_eltron_dhe_power": {
           ...registry("device-a", "power"),
@@ -954,11 +954,11 @@ describe("DheConnectCardEditor", () => {
     const editor = document.createElement("dhe-connect-card-editor") as DheConnectCardEditor;
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
       },
       callService: async () => undefined,
@@ -981,11 +981,11 @@ describe("DheConnectCardEditor", () => {
     editor.addEventListener("config-changed", listener);
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "switch.stiebel_eltron_dhe_eco_mode": entity("on"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "switch.stiebel_eltron_dhe_eco_mode": registry("device-a", "eco_mode"),
       },
       callService: async () => undefined,
@@ -1011,12 +1011,12 @@ describe("DheConnectCardEditor", () => {
     const editor = document.createElement("dhe-connect-card-editor") as DheConnectCardEditor;
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "sensor.stiebel_eltron_dhe_water_flow": entity("12.3"),
         "sensor.stiebel_eltron_dhe_power": entity("2.1"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "sensor.stiebel_eltron_dhe_water_flow": registry("device-a", "water_flow"),
         "sensor.stiebel_eltron_dhe_power": registry("device-a", "power"),
       },
@@ -1329,11 +1329,11 @@ describe("DheConnectCardEditor", () => {
     editor.addEventListener("config-changed", listener);
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "switch.stiebel_eltron_dhe_eco_mode": entity("on"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "switch.stiebel_eltron_dhe_eco_mode": registry("device-a", "eco_mode"),
       },
       callService: async () => undefined,
@@ -1360,11 +1360,11 @@ describe("DheConnectCardEditor", () => {
     const editor = document.createElement("dhe-connect-card-editor") as DheConnectCardEditor;
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "switch.stiebel_eltron_dhe_eco_mode": entity("on"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "switch.stiebel_eltron_dhe_eco_mode": registry("device-a", "eco_mode"),
       },
       callService: async () => undefined,
@@ -1384,11 +1384,11 @@ describe("DheConnectCardEditor", () => {
     editor.addEventListener("config-changed", listener);
     editor.hass = {
       states: {
-        "climate.stiebel_eltron_dhe": entity("heat"),
+        "water_heater.stiebel_eltron_dhe": entity("electric"),
         "switch.stiebel_eltron_dhe_eco_mode": entity("on"),
       },
       entities: {
-        "climate.stiebel_eltron_dhe": registry("device-a", "water_heating"),
+        "water_heater.stiebel_eltron_dhe": registry("device-a", "water_heating"),
         "switch.stiebel_eltron_dhe_eco_mode": registry("device-a", "eco_mode"),
       },
       callService: async () => undefined,

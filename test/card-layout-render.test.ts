@@ -9,7 +9,7 @@ describe("DheConnectCard layout rendering", () => {
     const get = vi.spyOn(OverviewTileCache.prototype, "get");
     try {
       const card = await renderCard({
-        states: { "climate.dhe": entity("heat", { temperature: 42 }) },
+        states: { "water_heater.dhe": entity("electric", { temperature: 42 }) },
         callService: async () => undefined,
       }, { sections: ["controls"] });
       expect(get).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -64,7 +64,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
         },
         locale: { language: "qa-QA" },
@@ -97,7 +97,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
         },
         callService: async () => undefined,
@@ -122,7 +122,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -148,7 +148,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
         },
         callService: async () => undefined,
@@ -176,7 +176,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -196,7 +196,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
           "weather.dhe": entity("sunny"),
           "select.weather_location": entity("Berlin", { options: ["Berlin"] }),
@@ -225,7 +225,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
           "weather.dhe": entity("sunny"),
         },
@@ -261,11 +261,11 @@ describe("DheConnectCard layout rendering", () => {
 
     card.hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 42 }),
+        "water_heater.dhe": entity("electric", { temperature: 42 }),
         "sensor.power": entity("10", { unit_of_measurement: "kW" }),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -281,11 +281,11 @@ describe("DheConnectCard layout rendering", () => {
 
     card.hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 43 }),
+        "water_heater.dhe": entity("electric", { temperature: 43 }),
         "sensor.power": entity("12", { unit_of_measurement: "kW" }),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -299,11 +299,11 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.power": entity("10", { unit_of_measurement: "kW" }),
         },
         entities: {
-          "climate.dhe": registry("dev-a", "water_heating"),
+          "water_heater.dhe": registry("dev-a", "water_heating"),
           "sensor.power": registry("dev-a", "power"),
         },
         callService: async () => undefined,
@@ -319,11 +319,11 @@ describe("DheConnectCard layout rendering", () => {
 
     card.hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 42 }),
+        "water_heater.dhe": entity("electric", { temperature: 42 }),
         "sensor.power": entity("12", { unit_of_measurement: "kW" }),
       },
       entities: {
-        "climate.dhe": registry("dev-a", "water_heating"),
+        "water_heater.dhe": registry("dev-a", "water_heating"),
         "sensor.power": registry("dev-a", "power"),
       },
       callService: async () => undefined,
@@ -337,7 +337,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe_connect_durchlauferhitzer": entity("heat", { temperature: 42 }),
+          "water_heater.dhe_connect_durchlauferhitzer": entity("electric", { temperature: 42 }),
           "sensor.dhe_connect_current_water_flow": entity("4.2", {
             friendly_name: "DHE Connect Current water flow",
             unit_of_measurement: "l/min",
@@ -359,7 +359,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe_connect_durchlauferhitzer": { state: 12, attributes: null },
+          "water_heater.dhe_connect_durchlauferhitzer": { state: 12, attributes: null },
         },
         callService: async () => undefined,
       } as unknown as HomeAssistant,
@@ -376,7 +376,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
           "sensor.power": entity("11", { unit_of_measurement: "kW" }),
         },
@@ -402,7 +402,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "button.reset_brush_timer": entity("unknown", {
             friendly_name: "Reset brush timer",
           }),
@@ -423,7 +423,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
         },
         callService: async () => undefined,
       },
@@ -457,7 +457,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_year": entity("12", {
             friendly_name: "Water consumption year",
             unit_of_measurement: "m3",
@@ -489,7 +489,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_year": entity("12", {
             friendly_name: "Water consumption year",
             unit_of_measurement: "m3",
@@ -538,7 +538,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco_mode": entity("on", { friendly_name: "Eco mode" }),
           "switch.child_safety": entity("off", { friendly_name: "Child safety" }),
           "switch.wellness_winter_pick_me_up": entity("on", { friendly_name: "Winter pick-me-up" }),
@@ -549,7 +549,7 @@ describe("DheConnectCard layout rendering", () => {
       {
         sections: ["controls"],
         entities: {
-          water_heating: "climate.dhe",
+          water_heating: "water_heater.dhe",
           eco_mode: "switch.eco_mode",
           child_safety_active: "switch.child_safety",
           wellness_winter_pick_me_up: "switch.wellness_winter_pick_me_up",
@@ -588,7 +588,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco_mode": entity("on", { friendly_name: "Eco mode" }),
           "switch.child_safety": entity("off", { friendly_name: "Child safety" }),
           "switch.wellness_winter_pick_me_up": entity("on", { friendly_name: "Winter pick-me-up" }),
@@ -599,7 +599,7 @@ describe("DheConnectCard layout rendering", () => {
       {
         sections: ["controls"],
         entities: {
-          water_heating: "climate.dhe",
+          water_heating: "water_heater.dhe",
           eco_mode: "switch.eco_mode",
           child_safety_active: "switch.child_safety",
           wellness_winter_pick_me_up: "switch.wellness_winter_pick_me_up",
@@ -632,7 +632,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.water_flow": entity("4.2", {
             friendly_name: "DHE Connect - Current water flow",
             unit_of_measurement: "l/min",
@@ -656,14 +656,14 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe_connect_durchlauferhitzer": entity("heat", { temperature: 42 }),
+          "water_heater.dhe_connect_durchlauferhitzer": entity("electric", { temperature: 42 }),
           "sensor.dhe_connect_aktueller_stromverbrauch": entity("11", {
             friendly_name: "DHE Connect Aktueller Stromverbrauch",
             unit_of_measurement: "kW",
           }),
         },
         entities: {
-          "climate.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
+          "water_heater.dhe_connect_durchlauferhitzer": registry("dev-a", "water_heating"),
           "sensor.dhe_connect_aktueller_stromverbrauch": registry("dev-a", "power"),
         },
         callService: async () => undefined,
@@ -684,7 +684,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.device_status": entity("ready"),
           "sensor.error_status": entity("error"),
         },
@@ -709,7 +709,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.device_status": entity("ready", { friendly_name: "Device status" }),
           "sensor.error_status": entity("target_below_inlet", { friendly_name: "Error status" }),
         },
@@ -743,7 +743,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("on", { friendly_name: "Eco mode" }),
           "sensor.last_usage_energy": entity("1.2", {
             friendly_name: "Last usage energy",
@@ -781,7 +781,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.power": entity("8", {
             change: -1.2,
             friendly_name: "Current power consumption",
@@ -824,7 +824,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", {
+          "water_heater.dhe": entity("electric", {
             friendly_name: "DHE Connect Durchlauferhitzer",
             temperature: 42,
           }),
@@ -865,13 +865,13 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.dhe_connect_connection_state": entity("connected", {
             friendly_name: "Connection state",
           }),
         },
         entities: {
-          "climate.dhe": registry("dev-a", "water_heating"),
+          "water_heater.dhe": registry("dev-a", "water_heating"),
           "sensor.dhe_connect_connection_state": registry("dev-a", "connection_state"),
           "sensor.dhe_connect_nominal_power": {
             ...registry("dev-a", "nominal_power"),
@@ -896,7 +896,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "sensor.dhe_connect_connection_state": entity("connected", {
             friendly_name: "Connection state",
           }),
@@ -905,7 +905,7 @@ describe("DheConnectCard layout rendering", () => {
           }),
         },
         entities: {
-          "climate.dhe": registry("dev-a", "water_heating"),
+          "water_heater.dhe": registry("dev-a", "water_heating"),
           "sensor.dhe_connect_connection_state": registry("dev-a", "connection_state"),
           "sensor.dhe_connect_reconnect_count": registry("dev-a", "reconnect_count"),
         },
@@ -926,7 +926,7 @@ describe("DheConnectCard layout rendering", () => {
   it("hides weather service controls by default and shows them when enabled", async () => {
     const hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 42 }),
+        "water_heater.dhe": entity("electric", { temperature: 42 }),
         "weather.dhe": entity("sunny", { friendly_name: "Weather" }),
         "select.weather_location": entity("Berlin", {
           friendly_name: "Weather location",
@@ -964,7 +964,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", { temperature: 42 }),
+          "water_heater.dhe": entity("electric", { temperature: 42 }),
           "weather.dhe": entity("sunny", { friendly_name: "Weather" }),
           "select.weather_location": entity("Berlin", {
             friendly_name: "Weather location",
@@ -980,7 +980,7 @@ describe("DheConnectCard layout rendering", () => {
 
     card.hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 42 }),
+        "water_heater.dhe": entity("electric", { temperature: 42 }),
         "weather.dhe": entity("unavailable", { friendly_name: "Weather" }),
         "select.weather_location": entity("unavailable", {
           friendly_name: "Weather location",
@@ -995,7 +995,7 @@ describe("DheConnectCard layout rendering", () => {
 
     card.hass = {
       states: {
-        "climate.dhe": entity("heat", { temperature: 42 }),
+        "water_heater.dhe": entity("electric", { temperature: 42 }),
         "weather.dhe": entity("sunny", { friendly_name: "Weather" }),
         "select.weather_location": entity("Berlin", {
           friendly_name: "Weather location",
@@ -1013,7 +1013,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", {
+          "water_heater.dhe": entity("electric", {
             friendly_name: "DHE Connect - Water heating",
             temperature: 42,
           }),
@@ -1030,11 +1030,11 @@ describe("DheConnectCard layout rendering", () => {
     expect(text(card)).not.toContain("Water heating");
   });
 
-  it("falls back to the catalog title when the climate friendly name is only the device name", async () => {
+  it("falls back to the catalog title when the water-heater friendly name is only the device name", async () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", {
+          "water_heater.dhe": entity("electric", {
             friendly_name: "DHE Connect",
             temperature: 42,
           }),
@@ -1053,7 +1053,7 @@ describe("DheConnectCard layout rendering", () => {
     const card = await renderCard(
       {
         states: {
-          "climate.dhe": entity("heat", {
+          "water_heater.dhe": entity("electric", {
             current_temperature: 41,
           }),
         },

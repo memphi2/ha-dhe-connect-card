@@ -47,7 +47,7 @@ interface EditorBasicContext {
 const DHE_DEVICE_SELECTOR = {
   device: {
     filter: [{ integration: INTEGRATION_DOMAIN }],
-    entity: [{ domain: "climate" }],
+    entity: [{ domain: "water_heater" }],
   },
 };
 

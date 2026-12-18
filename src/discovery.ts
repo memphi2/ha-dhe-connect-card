@@ -38,12 +38,12 @@ export function discoverEntities(
   const explicitBase = existingEntityForDevice(
     hass,
     states,
-    explicitEntity(config, "water_heating", "climate"),
-    "climate",
+    explicitEntity(config, "water_heating", "water_heater"),
+    "water_heater",
     configuredDeviceId,
   );
   const baseEntity =
-    explicitBase ?? findBaseEntity(hass, configuredDeviceId, discoveryCandidates.climate ?? []);
+    explicitBase ?? findBaseEntity(hass, configuredDeviceId, discoveryCandidates.water_heater ?? []);
   const baseRegistry = registryEntry(hass, baseEntity);
   const deviceId = configuredDeviceId ?? baseRegistry?.device_id ?? undefined;
   const basePrefixes = baseEntity ? prefixesForBaseEntity(baseEntity) : [];
@@ -139,9 +139,9 @@ function explicitEntity(
 function findBaseEntity(
   hass: HomeAssistant,
   configuredDevice: string | null,
-  climateCandidates: string[],
+  waterHeaterCandidates: string[],
 ): string | undefined {
-  const candidates = climateCandidates;
+  const candidates = waterHeaterCandidates;
   const exact = candidates.find((entityId) => {
     const registry = registryEntry(hass, entityId);
     return (

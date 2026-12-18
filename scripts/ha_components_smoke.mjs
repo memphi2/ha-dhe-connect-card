@@ -80,18 +80,18 @@ async function runBaseline(key, baseline) {
       await customElements.get("hui-entities-card").getConfigElement();
       await import("/card.js");
       const states = {
-        "climate.fixture": { entity_id: "climate.fixture", state: "heat", attributes: { friendly_name: "Heater" } },
-        "climate.fixture_other": { entity_id: "climate.fixture_other", state: "heat", attributes: { friendly_name: "Other heater" } },
-        "climate.second_device": { entity_id: "climate.second_device", state: "heat", attributes: { friendly_name: "Second heater" } },
+        "water_heater.fixture": { entity_id: "water_heater.fixture", state: "electric", attributes: { friendly_name: "Heater", temperature: 42, min_temp: 20, max_temp: 60, target_temp_step: 0.5 } },
+        "water_heater.fixture_other": { entity_id: "water_heater.fixture_other", state: "electric", attributes: { friendly_name: "Other heater", temperature: 41 } },
+        "water_heater.second_device": { entity_id: "water_heater.second_device", state: "electric", attributes: { friendly_name: "Second heater", temperature: 40 } },
         "sensor.fixture_power": { entity_id: "sensor.fixture_power", state: "12", attributes: { friendly_name: "Power" } },
         "sensor.fixture_other": { entity_id: "sensor.fixture_other", state: "14", attributes: { friendly_name: "Other power" } },
       };
       const entities = Object.fromEntries(Object.keys(states).map((entity_id) => [entity_id, {
-        entity_id, device_id: entity_id === "climate.second_device" ? "second-device" : "fixture-device", config_entry_id: "fixture-entry",
+        entity_id, device_id: entity_id === "water_heater.second_device" ? "second-device" : "fixture-device", config_entry_id: "fixture-entry",
         name: states[entity_id].attributes.friendly_name,
         original_name: states[entity_id].attributes.friendly_name, has_entity_name: true,
         platform: "stiebel_dhe_connect", labels: [],
-        translation_key: entity_id.startsWith("climate.") ? "water_heating" : "power",
+        translation_key: entity_id.startsWith("water_heater.") ? "water_heating" : "power",
       }]));
       const devices = {
         "fixture-device": { id: "fixture-device", name: "Fixture heater", labels: [], config_entries: ["fixture-entry"] },
@@ -201,7 +201,7 @@ async function runBaseline(key, baseline) {
     await search.type("Other heater");
     await page.locator(`${picker} >>> :is([role="option"], .combo-box-row)`)
       .filter((option) => option.textContent.includes("Other heater")).click();
-    await page.waitForFunction(() => window.__editorChanges.at(-1).entities?.water_heating === "climate.fixture_other");
+    await page.waitForFunction(() => window.__editorChanges.at(-1).entities?.water_heating === "water_heater.fixture_other");
     const devicePicker = "dhe-connect-card-editor >>> .basic-editor ha-selector >>> ha-device-picker";
     await page.waitForSelector(devicePicker);
     await page.$eval(devicePicker, async (element) => { await element.updateComplete; await element.open(); });

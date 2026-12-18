@@ -214,7 +214,7 @@ describe("normalizeConfig", () => {
   });
 
   it("preserves non-string card names in runtime config", () => {
-    const structuredName = { entity_id: "climate.dhe" };
+    const structuredName = { entity_id: "water_heater.dhe" };
     const config = normalizeConfig({
       name: structuredName,
     });

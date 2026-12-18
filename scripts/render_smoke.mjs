@@ -66,11 +66,10 @@ const html = `<!doctype html>
       const card = document.createElement("dhe-connect-card");
       card.hass = {
         states: {
-          "climate.dhe": {
-            state: "heat",
+          "water_heater.dhe": {
+            state: "electric",
             attributes: {
               friendly_name: "DHE Connect Durchlauferhitzer",
-              hvac_action: "heating",
               temperature: 42,
               current_temperature: 39
             }
@@ -276,7 +275,7 @@ const html = `<!doctype html>
         sections: ["overview", "controls", "diagnostics", "weather", "radio"],
         show_diagnostics: true,
         entities: {
-          water_heating: "climate.dhe",
+          water_heating: "water_heater.dhe",
           water_flow: "sensor.water_flow",
           power: "sensor.power",
           outlet_temperature: "sensor.outlet_temperature",
@@ -498,7 +497,7 @@ try {
       const cardRect = root.querySelector(".dhe-card").getBoundingClientRect();
       const visualElements = [
         ...root.querySelectorAll(
-          ".metric, .entity-row, .display-button-tile, .media-row, .favorite-row, .climate-control, .service-box, .support-panel, .support-check, .support-entity-row",
+          ".metric, .entity-row, .display-button-tile, .media-row, .favorite-row, .water-heater-control, .service-box, .support-panel, .support-check, .support-entity-row",
         ),
       ];
       const textElements = [

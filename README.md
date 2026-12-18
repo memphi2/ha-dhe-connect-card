@@ -12,9 +12,11 @@ integration. It discovers the entities of one DHE device and presents them as a
 compact dashboard surface for water heating, Eco mode, wellness programs, bath
 fill, timers, temperature memories, weather, radio and diagnostics.
 
-Required integration baseline: `ha-dhe-connect >= 1.8.4`. Older integration
-builds can miss the post-legacy entity naming and are not supported by current
-card releases.
+Required integration baseline for this card revision: `ha-dhe-connect >= 2.1.0`
+and Home Assistant `2026.10.4` or newer. The integration now exposes a
+`water_heater` entity instead of the former `climate` setpoint. See
+[migration guidance](MIGRATION.md) before updating a dashboard with explicit
+entity overrides.
 
 The public release line starts at `v0.5.0`. `v0.7.5` is the latest
 security maintenance release.
@@ -313,12 +315,12 @@ confirmation and are hidden unless explicitly enabled.
 ## Compatibility
 
 This is a modern Lovelace custom card built as an ES module. It requires Home
-Assistant 2026.4 or newer and is listed in the HACS dashboard catalog.
-This release prepares for the
+Assistant 2026.10.4 or newer and is listed in the HACS dashboard catalog.
+The existing release prepares for the
 Home Assistant 2026.11 frontend and Marketplace contracts. Validation combines
 synthetic layout fixtures with browser tests using original HA frontend
-components. The pinned packages are `20260325.5` (the HA 2026.4.0 frontend) and
-`20261028.3`. These component tests do not connect to a Home Assistant server
+components. The pinned packages are `20260325.5` (an older frontend regression
+baseline) and `20261028.3`. These component tests do not connect to a Home Assistant server
 and do not establish live 2026.11 or physical-device compatibility.
 CI and releases run on Node.js 26 LTS and validate the generated bundle, HACS
 metadata and packaged release archive.

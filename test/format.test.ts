@@ -59,7 +59,7 @@ describe("isUnavailable", () => {
   it("falls back to the catalog label when the prefixed name has no useful label", () => {
     expect(
       friendlyName(definition("Water heating"), {
-        state: "heat",
+        state: "electric",
         attributes: { friendly_name: "DHE Connect" },
       }),
     ).toBe("Water heating");
@@ -71,7 +71,7 @@ describe("isUnavailable", () => {
         "DHE Connect Badezimmer",
         definition("Water heating"),
         {
-          state: "heat",
+          state: "electric",
           attributes: { friendly_name: "DHE Connect Durchlauferhitzer" },
         },
         {
@@ -86,10 +86,10 @@ describe("isUnavailable", () => {
   it("ignores non-string configured card titles", () => {
     expect(
       cardDisplayTitle(
-        { entity_id: "climate.dhe" },
+        { entity_id: "water_heater.dhe" },
         definition("Water heating"),
         {
-          state: "heat",
+          state: "electric",
           attributes: { friendly_name: "DHE Connect Durchlauferhitzer" },
         },
         {
@@ -265,20 +265,10 @@ describe("isUnavailable", () => {
     expect(parseFiniteNumber("")).toBeUndefined();
   });
 
-  it("detects active water heating from climate state and hvac action", () => {
-    expect(isHeatingEntityState({ state: "heat", attributes: {} })).toBe(true);
-    expect(
-      isHeatingEntityState({
-        state: "heat",
-        attributes: { hvac_action: "preheating" },
-      }),
-    ).toBe(true);
-    expect(
-      isHeatingEntityState({
-        state: "heat",
-        attributes: { hvac_action: "idle" },
-      }),
-    ).toBe(false);
+  it("detects the water-heater enabled operation without claiming active water flow", () => {
+    expect(isHeatingEntityState({ state: "electric", attributes: {} })).toBe(true);
+    expect(isHeatingEntityState({ state: "off", attributes: {} })).toBe(false);
+    expect(isHeatingEntityState({ state: "heat", attributes: {} })).toBe(false);
     expect(isHeatingEntityState({ state: "unavailable", attributes: {} })).toBe(false);
   });
 });
@@ -286,7 +276,7 @@ describe("isUnavailable", () => {
 function definition(label: string): EntityDefinition {
   return {
     key: "water_heating",
-    domain: "climate",
+    domain: "water_heater",
     section: "controls",
     label,
     icon: "mdi:water-thermometer",

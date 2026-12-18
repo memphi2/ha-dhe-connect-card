@@ -65,7 +65,7 @@ export interface SectionRenderContext {
   entity: (discovered: DiscoveredEntities, key: EntityKey) => SectionEntity;
   canRender: (definition: EntityDefinition, state?: HassEntity) => boolean;
   iconBubbleClass: (definition: EntityDefinition, state?: HassEntity) => string;
-  renderClimateControl: (entityId: string, state: HassEntity) => Renderable;
+  renderWaterHeaterControl: (entityId: string, state: HassEntity) => Renderable;
   renderRowControl: (
     definition: EntityDefinition,
     entityId: string | undefined,
@@ -94,7 +94,7 @@ export function renderControlsSection(
   context: SectionRenderContext,
   discovered: DiscoveredEntities,
 ): Renderable {
-  const climate = context.entity(discovered, "water_heating");
+  const waterHeater = context.entity(discovered, "water_heating");
   const orderedControlSectionKeys = orderedSectionKeys(context, "controls", [
     ...CONTROL_KEYS,
     ...WELLNESS_KEYS,
@@ -105,19 +105,19 @@ export function renderControlsSection(
       ? renderControlsDisplaySegment(context, discovered, segment)
       : renderControlsRowSegment(context, discovered, segment),
   );
-  const climateControl =
-    climate.entityId && climate.state
-      ? context.renderClimateControl(climate.entityId, climate.state)
+  const waterHeaterControl =
+    waterHeater.entityId && waterHeater.state
+      ? context.renderWaterHeaterControl(waterHeater.entityId, waterHeater.state)
       : nothing;
 
-  if (!isVisibleRenderable(climateControl) && !sectionContent.length) {
+  if (!isVisibleRenderable(waterHeaterControl) && !sectionContent.length) {
     return nothing;
   }
 
   return html`
     <section class="card-section" data-section="controls">
       <h3>${localize(context.hass, "section.water_heating")}</h3>
-      ${climateControl}
+      ${waterHeaterControl}
       ${sectionContent}
     </section>
   `;

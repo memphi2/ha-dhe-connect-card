@@ -6,6 +6,17 @@ This repository starts its public release line with `v0.5.0` as a fresh initial
 release. Earlier local and prerelease iteration history is intentionally not
 listed in this public changelog.
 
+## Unreleased
+
+- Require `ha-dhe-connect` 2.1.0 and Home Assistant 2026.10.4 or newer for the
+  integration's new `water_heater` entity. Discovery, device selection,
+  temperature controls, state colors, audits and test fixtures use the new
+  domain and `electric`/`off` operation states.
+- Include the new electricity price, water price and CO2 emission factor
+  number entities in the savings section and visual editor.
+- Document how to replace an explicit old `climate.*` override; existing
+  `device_id` configuration remains unchanged.
+
 ## 0.7.5 - 2026-12-10
 
 ### Security Maintenance

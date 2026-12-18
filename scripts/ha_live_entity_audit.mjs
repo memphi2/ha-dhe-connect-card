@@ -12,7 +12,7 @@ const configDir = process.env.HA_CARD_CONFIG_DIR || process.argv[2] || "";
 const expectedDomains = new Set([
   "binary_sensor",
   "button",
-  "climate",
+  "water_heater",
   "media_player",
   "number",
   "select",
@@ -291,8 +291,8 @@ async function main() {
     if (!dheStates.length) {
       throw new Error("no live DHE-like entities found");
     }
-    if (!domains.has("climate")) {
-      throw new Error("no live DHE climate entity found");
+    if (!domains.has("water_heater")) {
+      throw new Error("no live DHE water heater entity found");
     }
     if (unexpectedDomains.length) {
       throw new Error(`unsupported live DHE domains: ${unexpectedDomains.join(", ")}`);

@@ -56,7 +56,7 @@ describe("diagnostics support mode", () => {
       tile_size: "large",
       sections: ["support"],
       entities: {
-        water_heating: "climate.dhe_private_bathroom",
+        water_heating: "water_heater.dhe_private_bathroom",
         wlan_mac: "sensor.dhe_wlan_mac",
       },
     });
@@ -80,7 +80,7 @@ describe("diagnostics support mode", () => {
     ).toBe("disabled");
     expect(json).not.toContain("device-private-bathroom");
     expect(json).not.toContain("entry-private-bathroom");
-    expect(json).not.toContain("climate.dhe_private_bathroom");
+    expect(json).not.toContain("water_heater.dhe_private_bathroom");
     expect(json).not.toContain("AA:BB:CC:DD:EE:FF");
     expect(json).toContain("entityIdHash");
   });
@@ -118,8 +118,8 @@ describe("diagnostics support mode", () => {
 
   it("warns when a stale device ID has multiple possible DHE replacements", () => {
     const hass = supportHass();
-    hass.states["climate.dhe_second"] = entity("heat");
-    hass.entities!["climate.dhe_second"] = registry("device-second-dhe", "water_heating");
+    hass.states["water_heater.dhe_second"] = entity("electric");
+    hass.entities!["water_heater.dhe_second"] = registry("device-second-dhe", "water_heating");
     hass.devices!["device-second-dhe"] = { id: "device-second-dhe", name: "Second DHE" };
     const config = normalizeConfig({
       device_id: "stale-device-id",
@@ -156,7 +156,7 @@ describe("diagnostics support mode", () => {
       show_support_mode: true,
       sections: ["support"],
       entities: {
-        water_heating: "climate.dhe_private_bathroom",
+        water_heating: "water_heater.dhe_private_bathroom",
         device_status: "sensor.dhe_device_status",
       },
     });
@@ -181,7 +181,7 @@ describe("diagnostics support mode", () => {
     const detail = (exported.mock.calls[0]?.[0] as CustomEvent).detail;
     expect(detail.supportPackage.schema).toBe("dhe-connect-card-support/v1");
     expect(detail.json).not.toContain("device-private-bathroom");
-    expect(detail.json).not.toContain("climate.dhe_private_bathroom");
+    expect(detail.json).not.toContain("water_heater.dhe_private_bathroom");
   });
 
   it("wires support section accessibility roles and labels", async () => {
@@ -281,7 +281,7 @@ describe("diagnostics support mode", () => {
 function supportHass(): HomeAssistant {
   return {
     states: {
-      "climate.dhe_private_bathroom": entity("heat", {
+      "water_heater.dhe_private_bathroom": entity("electric", {
         current_temperature: 41,
         friendly_name: "Private bathroom DHE",
         temperature: 42,
@@ -294,7 +294,7 @@ function supportHass(): HomeAssistant {
       }),
     },
     entities: {
-      "climate.dhe_private_bathroom": registry("device-private-bathroom", "water_heating"),
+      "water_heater.dhe_private_bathroom": registry("device-private-bathroom", "water_heating"),
       "sensor.dhe_device_status": registry("device-private-bathroom", "device_status"),
       "sensor.dhe_wlan_mac": registry("device-private-bathroom", "wlan_mac"),
       "sensor.dhe_disabled_energy": {

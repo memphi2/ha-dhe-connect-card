@@ -104,7 +104,7 @@ export const baseStyles = css`
   .entity-row,
   .media-row,
   .memory-row,
-  .climate-control,
+  .water-heater-control,
   .inline-control {
     display: flex;
     align-items: center;
