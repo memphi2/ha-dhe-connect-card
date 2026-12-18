@@ -5,7 +5,6 @@ import {
   displayState,
   entityState,
   friendlyName,
-  isHeatingEntityState,
   isUnavailable,
   normalizeDisplayText,
   numericAttribute,
@@ -265,12 +264,6 @@ describe("isUnavailable", () => {
     expect(parseFiniteNumber("")).toBeUndefined();
   });
 
-  it("detects the water-heater enabled operation without claiming active water flow", () => {
-    expect(isHeatingEntityState({ state: "electric", attributes: {} })).toBe(true);
-    expect(isHeatingEntityState({ state: "off", attributes: {} })).toBe(false);
-    expect(isHeatingEntityState({ state: "heat", attributes: {} })).toBe(false);
-    expect(isHeatingEntityState({ state: "unavailable", attributes: {} })).toBe(false);
-  });
 });
 
 function definition(label: string): EntityDefinition {

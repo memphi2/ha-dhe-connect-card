@@ -13,6 +13,10 @@ points to an old `climate.*` ID, remove that override or select the new
 the old entity must be changed separately to `water_heater.set_temperature`,
 `water_heater.turn_on` and `water_heater.turn_off`.
 
+If more than one heater matches the selected device, open **Controls** in
+the card editor and select the intended water heater. The card leaves the
+temperature and power controls unavailable until the selection is unique.
+
 ## Required Anchor
 
 Use `device_id` as the primary anchor:

@@ -187,6 +187,7 @@ export interface EntityDefinition {
 
 export interface DiscoveredEntities {
   baseEntity?: string;
+  ambiguousHeater?: boolean;
   configEntryId?: string;
   deviceId?: string;
   entityIds: Record<EntityKey, string>;

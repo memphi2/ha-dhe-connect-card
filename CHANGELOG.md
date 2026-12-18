@@ -6,7 +6,7 @@ This repository starts its public release line with `v0.5.0` as a fresh initial
 release. Earlier local and prerelease iteration history is intentionally not
 listed in this public changelog.
 
-## Unreleased
+## 0.8.0 - 2026-12-18
 
 - Require `ha-dhe-connect` 2.1.0 and Home Assistant 2026.10.4 or newer for the
   integration's new `water_heater` entity. Discovery, device selection,
@@ -14,6 +14,10 @@ listed in this public changelog.
   domain and `electric`/`off` operation states.
 - Include the new electricity price, water price and CO2 emission factor
   number entities in the savings section and visual editor.
+- Require an explicit selection when multiple heaters share a device.
+  Keep uniquely identified controls available after a heater rename.
+- Show the enabled operating mode separately from measured power consumption.
+- Update Vite to 8.4.4 and semver to 7.8.6 in the development toolchain.
 - Document how to replace an explicit old `climate.*` override; existing
   `device_id` configuration remains unchanged.
 

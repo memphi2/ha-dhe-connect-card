@@ -111,10 +111,10 @@ describe("icon visuals", () => {
   it("uses the water-heater operation mode for active visuals", () => {
     const waterHeating = definition("water_heating");
 
-    expect(iconVisualState(waterHeating, state("electric")).tone).toBe("hot");
-    expect(iconVisualState(waterHeating, state("electric")).animated).toBe(true);
+    expect(iconVisualState(waterHeating, state("electric")).tone).toBe("water");
+    expect(iconVisualState(waterHeating, state("electric")).animated).toBe(false);
     expect(iconVisualState(waterHeating, state("off")).tone).toBe(
-      "water",
+      "status",
     );
     expect(
       iconVisualState(waterHeating, state("off")).animated,

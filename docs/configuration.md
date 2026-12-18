@@ -217,7 +217,8 @@ a single generic pulse:
 - error and alarm states use alert color and alert motion
 - OK, connected or ready status values use the OK color
 - DHE error codes such as `target_below_inlet` are treated as active alerts
-- active water heating shifts from the blue water tone toward the warm heat tone
+- the header and water-heater tile show the heater's operating mode without animation;
+  enabling heating does not imply current consumption, which is shown separately by the power tile
 
 Set `show_icon_animations: false` to keep the colors but remove all motion.
 
@@ -360,8 +361,12 @@ The card discovers entities by matching Home Assistant registry metadata:
 - enabled and visible in the registry
 - known translation key, original name or entity ID pattern
 
-If registry metadata is missing, the card falls back to known entity keys and
-labels. Manual overrides can be provided through `entities` and are accepted
+If multiple heaters belong to the selected device, the card does not pick one
+by order. Select the intended water heater in the Controls entity override.
+For controls on a confirmed device, a canonical entity-ID suffix can identify
+the function when the registry omits its key. Renaming the heater does not
+change that match. Friendly names alone never select a writable control.
+Manual overrides can be provided through `entities` and are accepted
 only when the referenced entity exists in Home Assistant and matches the
 expected domain for that key.
 

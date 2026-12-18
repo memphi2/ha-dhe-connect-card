@@ -50,13 +50,6 @@ export function isUnavailable(state?: HassEntity): boolean {
   return !state || UNAVAILABLE_STATES.has(state.state);
 }
 
-export function isHeatingEntityState(state?: HassEntity): boolean {
-  if (!state || isUnavailable(state)) {
-    return false;
-  }
-  return state.state.toLowerCase() === "electric";
-}
-
 export function numericState(state?: HassEntity): number | undefined {
   if (!state || UNAVAILABLE_STATES.has(state.state)) {
     return undefined;

@@ -1,6 +1,5 @@
 import {
   booleanState,
-  isHeatingEntityState,
   isUnavailable,
   numericState,
 } from "./format";
@@ -111,6 +110,10 @@ export function iconVisualState(
   state?: HassEntity,
   animationsEnabled = true,
 ): IconVisualState {
+  if (definition.key === "water_heating") {
+    const enabled = state?.state === "electric";
+    return { tone: enabled ? "water" : "status", motion: "status", active: enabled, animated: false };
+  }
   const tone = iconTone(definition, state);
   const motion = iconMotion(definition);
   const available = Boolean(state && !isUnavailable(state));
@@ -124,9 +127,6 @@ export function iconVisualState(
 
 function iconTone(definition: EntityDefinition, state?: HassEntity): IconTone {
   const key = definition.key;
-  if (key === "water_heating" && isHeatingEntityState(state)) {
-    return "hot";
-  }
   if (isAlertStateDefinition(definition)) {
     return state && isActiveAlertState(state.state) ? "alert" : "ok";
   }
@@ -257,9 +257,6 @@ function isActiveIcon(definition: EntityDefinition, state: HassEntity): boolean 
   if (definition.domain === "button") {
     return false;
   }
-  if (definition.domain === "water_heater") {
-    return isHeatingEntityState(state);
-  }
   return true;
 }
 
@@ -276,9 +273,6 @@ function shouldAnimateIcon(definition: EntityDefinition, state?: HassEntity): bo
   }
   if (definition.domain === "media_player") {
     return isActiveMediaPlayer(state);
-  }
-  if (definition.domain === "water_heater") {
-    return isHeatingEntityState(state);
   }
   if (definition.domain === "weather") {
     return true;

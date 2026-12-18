@@ -1,4 +1,5 @@
 import { ENTITY_DEFINITIONS } from "./catalog";
+import { discoverControls, selectHeater } from "./control-discovery";
 import { definitionAliases, identityScore, prepareEntityIdentity } from "./entity-matching";
 import { objectIdFromEntityId, slugify } from "./format";
 import type {
@@ -35,26 +36,28 @@ export function discoverEntities(
   const hiddenEntityKeys = new Set(config.hide_entities);
   const configuredDeviceId = resolveConfiguredDeviceId(hass, states, config.device_id);
   const discoveryCandidates = collectDiscoveryCandidates(hass, states, configuredDeviceId);
-  const explicitBase = existingEntityForDevice(
-    hass,
-    states,
-    explicitEntity(config, "water_heating", "water_heater"),
-    "water_heater",
-    configuredDeviceId,
-  );
-  const baseEntity =
-    explicitBase ?? findBaseEntity(hass, configuredDeviceId, discoveryCandidates.water_heater ?? []);
+  const heaterOverride = existingEntity(states, explicitEntity(config, "water_heating", "water_heater"), "water_heater");
+  const explicitBase = heaterOverride && matchesConfiguredDevice(hass, heaterOverride, configuredDeviceId)
+    ? heaterOverride : undefined;
+  const registry = hass.entities ?? {};
+  const { id: baseEntity, ambiguous } = selectHeater(discoveryCandidates.water_heater ?? [], registry, configuredDeviceId, explicitBase);
   const baseRegistry = registryEntry(hass, baseEntity);
   const deviceId = configuredDeviceId ?? baseRegistry?.device_id ?? undefined;
   const basePrefixes = baseEntity ? prefixesForBaseEntity(baseEntity) : [];
+  // Unlike display matching, never shorten a device-specific name to a shared brand prefix.
+  const devicePrefix = baseEntity &&
+    (!baseRegistry?.platform || baseRegistry.platform === INTEGRATION_DOMAIN)
+    ? objectIdFromEntityId(baseEntity).replace(/_(setpoint|water_heating|durchlauferhitzer)$/, "")
+    : undefined;
   const entityIds: Record<EntityKey, string> = {};
   const registryFallbackByKey = registryFallbackMap(hass, deviceId ?? null);
   const domainCandidates =
     (deviceId ?? null) === configuredDeviceId
       ? discoveryCandidates
       : collectDiscoveryCandidates(hass, states, deviceId ?? null);
+  const controls = discoverControls(domainCandidates, registry, deviceId, devicePrefix);
   const preparedCandidates: Partial<Record<EntityDomain, PreparedCandidate[]>> = {};
-  for (const domain of DISCOVERY_DOMAIN_SET) {
+  for (const domain of ["sensor", "binary_sensor"] as const) {
     preparedCandidates[domain] = (domainCandidates[domain] ?? []).map((entityId) => {
       const registry = registryEntry(hass, entityId);
       const friendlyName = friendlyNameForEntity(states, entityId);
@@ -69,24 +72,32 @@ export function discoverEntities(
     });
   }
 
+  // Resolve control identities before display matching. A missing result here
+  // is final: friendly names and diagnostic fallbacks cannot authorize writes.
+  const heater = heaterOverride ?? baseEntity;
+  if (heater && !hiddenEntityKeys.has("water_heating")) entityIds.water_heating = heater;
   for (const definition of ENTITY_DEFINITIONS) {
     if (hiddenEntityKeys.has(definition.key)) {
       continue;
     }
+    if (definition.key === "water_heating") continue;
     const explicit = explicitEntity(config, definition.key, definition.domain);
     const explicitEntityId = existingEntity(states, explicit, definition.domain);
     if (explicitEntityId) {
       entityIds[definition.key] = explicitEntityId;
       continue;
     }
-    if (definition.key === "water_heating" && baseEntity) {
-      entityIds[definition.key] = baseEntity;
+    if (ambiguous) continue;
+    const candidates = preparedCandidates[definition.domain] ?? [];
+    if (definition.domain !== "sensor" && definition.domain !== "binary_sensor") {
+      const id = controls.get(definition.key);
+      if (id) entityIds[definition.key] = id;
       continue;
     }
     const discovered = discoverEntityForDefinition(
       definition,
       basePrefixes,
-      preparedCandidates[definition.domain] ?? [],
+      candidates,
     );
     if (discovered) {
       entityIds[definition.key] = discovered;
@@ -107,6 +118,7 @@ export function discoverEntities(
 
   return {
     baseEntity,
+    ambiguousHeater: ambiguous,
     configEntryId,
     deviceId: deviceId ?? undefined,
     entityIds,
@@ -134,28 +146,6 @@ function explicitEntity(
     }
   }
   return undefined;
-}
-
-function findBaseEntity(
-  hass: HomeAssistant,
-  configuredDevice: string | null,
-  waterHeaterCandidates: string[],
-): string | undefined {
-  const candidates = waterHeaterCandidates;
-  const exact = candidates.find((entityId) => {
-    const registry = registryEntry(hass, entityId);
-    return (
-      registry?.platform === INTEGRATION_DOMAIN &&
-      (!configuredDevice || registry.device_id === configuredDevice)
-    );
-  });
-  if (exact) {
-    return exact;
-  }
-  return candidates.find((entityId) => {
-    const objectId = objectIdFromEntityId(entityId);
-    return objectId.includes("dhe") || objectId.includes("stiebel");
-  });
 }
 
 /**
@@ -265,20 +255,6 @@ function existingEntity(
     return undefined;
   }
   return entityId;
-}
-
-function existingEntityForDevice(
-  hass: HomeAssistant,
-  states: Record<string, unknown>,
-  entityId: string | undefined,
-  domain: EntityDomain,
-  deviceId: string | null | undefined,
-): string | undefined {
-  const existing = existingEntity(states, entityId, domain);
-  if (!existing) {
-    return undefined;
-  }
-  return matchesConfiguredDevice(hass, existing, deviceId) ? existing : undefined;
 }
 
 function matchesConfiguredDevice(

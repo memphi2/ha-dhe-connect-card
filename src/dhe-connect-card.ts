@@ -34,7 +34,6 @@ import {
   displayState,
   entityState,
   friendlyName,
-  isHeatingEntityState,
   isUnavailable,
   normalizeDisplayText,
   numericAttribute,
@@ -207,7 +206,7 @@ export class DheConnectCard extends LitElement {
             "title-block entity-action",
             title,
             html`
-              <div class=${this._headerIconClass(waterHeater.state)}><ha-icon icon="mdi:water-thermometer"></ha-icon></div>
+              <div class="primary ${this._iconBubbleClass(waterHeater.definition, waterHeater.state)}"><ha-icon icon="mdi:water-thermometer"></ha-icon></div>
               <div>
                 <h2>${title}</h2>
                 <p>${this._statusText(discovered, entityFor)}</p>
@@ -692,21 +691,6 @@ export class DheConnectCard extends LitElement {
 
   private _iconBubbleClass(definition: EntityDefinition, state?: HassEntity): string {
     return iconVisualClass(definition, state, this._config.show_icon_animations);
-  }
-
-  private _headerIconClass(state?: HassEntity): string {
-    const heating = isHeatingEntityState(state);
-    const tone = heating ? "hot" : "water";
-    return [
-      "icon-bubble",
-      "primary",
-      tone,
-      "motion-heat",
-      heating ? "active" : "",
-      heating && this._config.show_icon_animations ? "animated" : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
   }
 
   private _handleTapAction(event: Event, entityId: string | undefined): void {

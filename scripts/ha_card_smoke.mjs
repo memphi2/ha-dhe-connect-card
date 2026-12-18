@@ -206,15 +206,15 @@ async function validateHaStates(accessToken) {
     const friendlyName = String(state.attributes?.friendly_name || "").toLowerCase();
     return entityId.includes("dhe") || friendlyName.includes("dhe") || friendlyName.includes("stiebel");
   });
-  const hasClimate = dheStates.some((state) => String(state.entity_id).startsWith("climate."));
+  const hasWaterHeater = dheStates.some((state) => String(state.entity_id).startsWith("water_heater."));
   const hasControl = dheStates.some((state) =>
     /^(switch|number|button|select|media_player)\./.test(String(state.entity_id)),
   );
   if (!dheStates.length) {
     throw new Error("no DHE-like Home Assistant states found");
   }
-  if (!hasClimate) {
-    throw new Error("no DHE climate state found");
+  if (!hasWaterHeater) {
+    throw new Error("no DHE water_heater state found");
   }
   if (!hasControl) {
     throw new Error("no DHE control entities found");

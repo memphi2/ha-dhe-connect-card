@@ -90,9 +90,9 @@ const sensorDefinitions: EntityDefinition[] = [
 ];
 
 const numberDefinitions: EntityDefinition[] = [
-  number("electricity_price", "saving", "Electricity price", "mdi:currency-eur", 97),
-  number("water_price", "saving", "Water price", "mdi:water", 98),
-  number("co2_emission", "saving", "CO2 emission factor", "mdi:molecule-co2", 99),
+  { ...number("electricity_price", "saving", "Electricity price", "mdi:currency-eur", 97), aliases: ["strompreis"] },
+  { ...number("water_price", "saving", "Water price", "mdi:water", 98), aliases: ["wasserpreis"] },
+  { ...number("co2_emission", "saving", "CO2 emission factor", "mdi:molecule-co2", 99), aliases: ["co2_emissionsfaktor"] },
   number("bath_fill_target_volume", "bath", "Bath fill target volume", "mdi:bathtub", 100),
   number("child_safety_temperature_limit", "controls", "Child safety temperature limit", "mdi:thermometer-high", 101),
   number("eco_flow_limit", "controls", "Eco flow limit", "mdi:water-pump", 102),

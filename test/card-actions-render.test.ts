@@ -2,6 +2,39 @@ import { describe, expect, it, vi } from "vitest";
 import { entity, renderCard, text } from "./helpers/card";
 
 describe("DheConnectCard action rendering", () => {
+  it.each([false, true])("requires an explicit heater when device ownership ties (reverse: %s)", async reverse => {
+    const ids = ["water_heater.fixture", "water_heater.fixture_other"];
+    if (reverse) ids.reverse();
+    const callService = vi.fn(async () => undefined);
+    const hass = {
+      states: Object.fromEntries(ids.map(id => [id, entity("electric", { temperature: 42 })])),
+      entities: Object.fromEntries(ids.map(id => [id, {
+        device_id: "fixture-device", translation_key: "water_heating", platform: "stiebel_dhe_connect",
+      }])),
+      callService,
+    };
+    const config = { device_id: "fixture-device", sections: ["controls" as const] };
+    const card = await renderCard(hass, config);
+    expect(card.shadowRoot!.querySelector(".water-heater-control")).toBeNull();
+    expect(callService).not.toHaveBeenCalled();
+    card.setConfig({ ...config, entities: { water_heating: "water_heater.fixture_other" } });
+    await card.updateComplete;
+    const input = card.shadowRoot!.querySelector<HTMLInputElement>(".water-heater-control input")!;
+    input.value = "32";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await card.updateComplete;
+    expect(callService).toHaveBeenCalledExactlyOnceWith("water_heater", "set_temperature", {
+      entity_id: "water_heater.fixture_other", temperature: 32,
+    });
+  });
+  it("never renders heater controls for a rejected namesake", async () => {
+    const card = await renderCard({
+      states: { "water_heater.water_heating": entity("electric", { temperature: 42 }) },
+      entities: { "water_heater.water_heating": { platform: "other" } },
+      callService: async () => undefined,
+    }, { device_id: "missing-dhe", sections: ["controls"] });
+    expect(card.shadowRoot!.querySelector(".water-heater-control")).toBeNull();
+  });
   it.each(["click", "pointerdown"])("cancels pending %s actions on config changes", async (trigger) => {
     vi.useFakeTimers();
     const config = {
@@ -72,9 +105,9 @@ describe("DheConnectCard action rendering", () => {
       {
         states: {
           "water_heater.dhe": entity("electric", { temperature: 42 }),
-          "number.electricity_price": entity("0.32", { min: 0, max: 2, step: 0.01 }),
-          "number.water_price": entity("4.2", { min: 0, max: 20, step: 0.01 }),
-          "number.co2_emission": entity("0.12", { min: 0, max: 2, step: 0.001 }),
+          "number.dhe_electricity_price": entity("0.32", { min: 0, max: 2, step: 0.01 }),
+          "number.dhe_water_price": entity("4.2", { min: 0, max: 20, step: 0.01 }),
+          "number.dhe_co2_emission": entity("0.12", { min: 0, max: 2, step: 0.001 }),
         },
         callService,
       },
@@ -88,7 +121,7 @@ describe("DheConnectCard action rendering", () => {
     inputs[0]!.dispatchEvent(new Event("change", { bubbles: true }));
     await card.updateComplete;
     expect(callService).toHaveBeenCalledExactlyOnceWith("number", "set_value", {
-      entity_id: "number.electricity_price", value: 0.35,
+      entity_id: "number.dhe_electricity_price", value: 0.35,
     });
   });
 

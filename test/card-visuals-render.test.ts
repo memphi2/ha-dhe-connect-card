@@ -114,75 +114,21 @@ describe("DheConnectCard visual rendering", () => {
     ).toBeTruthy();
   });
 
-  it("uses a warm water-heating header tone while enabled", async () => {
-    const activeCard = await renderCard(
-      {
-        states: {
-          "water_heater.dhe": entity("electric", { temperature: 42 }),
-        },
-        callService: async () => undefined,
+  it.each([
+    ["electric", "0", true], ["electric", "8", true], ["off", "8", false],
+    ["unavailable", "8", false],
+  ] as const)("shows heater mode %s independently of power %s", async (mode, power, enabled) => {
+    const card = await renderCard({
+      states: {
+        "water_heater.dhe": entity(mode, { temperature: 42 }),
+        "sensor.other_power": entity(power, { unit_of_measurement: "kW" }),
       },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      activeCard.shadowRoot?.querySelector(
-        "header .icon-bubble.primary.animated.hot.motion-heat.active",
-      ),
-    ).toBeTruthy();
-
-    const fallbackCard = await renderCard(
-      {
-        states: {
-          "water_heater.dhe": entity("electric", { temperature: 42 }),
-        },
-        callService: async () => undefined,
-      },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      fallbackCard.shadowRoot?.querySelector(
-        "header .icon-bubble.primary.animated.hot.motion-heat.active",
-      ),
-    ).toBeTruthy();
-
-    const offCard = await renderCard(
-      {
-        states: {
-          "water_heater.dhe": entity("off", { temperature: 42 }),
-        },
-        callService: async () => undefined,
-      },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      offCard.shadowRoot?.querySelector("header .icon-bubble.primary.water.motion-heat"),
-    ).toBeTruthy();
-
-    const unavailableCard = await renderCard(
-      {
-        states: {
-          "water_heater.dhe": entity("unavailable", { temperature: 42 }),
-        },
-        callService: async () => undefined,
-      },
-      {
-        sections: ["overview"],
-      },
-    );
-
-    expect(
-      unavailableCard.shadowRoot?.querySelector("header .icon-bubble.primary.water.motion-heat"),
-    ).toBeTruthy();
-    expect(unavailableCard.shadowRoot?.querySelector("header .icon-bubble.primary.hot")).toBeFalsy();
+      callService: async () => undefined,
+    }, { sections: ["overview"], entities: { power: "sensor.other_power" } });
+    const icon = card.shadowRoot!.querySelector("header .icon-bubble.primary")!;
+    expect(icon.classList.contains("active")).toBe(enabled);
+    expect(icon.classList.contains("animated")).toBe(false);
+    expect(icon.classList.contains("hot")).toBe(false);
   });
 
   it("uses German labels when Home Assistant locale is German", async () => {
@@ -331,6 +277,7 @@ describe("DheConnectCard visual rendering", () => {
     const card = await renderCard(
       {
         states: {
+          "sensor.dhe_power": entity("4"),
           "water_heater.dhe": entity("electric", { temperature: 42 }),
           "switch.eco": entity("on", { friendly_name: "Eco mode" }),
           "sensor.water_flow": entity("4.2", { unit_of_measurement: "l/min" }),
@@ -349,7 +296,7 @@ describe("DheConnectCard visual rendering", () => {
 
     expect(card.shadowRoot?.querySelector(".icon-bubble.animated")).toBeFalsy();
     expect(card.shadowRoot?.querySelector(".icon-bubble.eco.active")).toBeTruthy();
-    expect(card.shadowRoot?.querySelector("header .icon-bubble.primary.hot.active")).toBeTruthy();
+    expect(card.shadowRoot?.querySelector("header .icon-bubble.primary.water.active")).toBeTruthy();
   });
 
   it("keeps inactive switch icons colored without animating or marking them active", async () => {

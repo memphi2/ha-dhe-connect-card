@@ -227,7 +227,7 @@
     "support": {
       "check": {
         "active_entities": "Aktive Entitäten",
-        "base_entity": "Basis-Klimaentität",
+        "base_entity": "Warmwasserbereiter-Entität",
         "custom_element": "Karten-Custom-Element",
         "device": "Ausgewähltes Gerät",
         "device_registry": "Geräte-Registry",

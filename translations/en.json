@@ -227,7 +227,7 @@
     "support": {
       "check": {
         "active_entities": "Active entities",
-        "base_entity": "Base climate entity",
+        "base_entity": "Base water heater entity",
         "custom_element": "Card custom element",
         "device": "Selected device",
         "device_registry": "Device registry",

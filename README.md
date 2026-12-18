@@ -18,8 +18,8 @@ and Home Assistant `2026.10.4` or newer. The integration now exposes a
 [migration guidance](MIGRATION.md) before updating a dashboard with explicit
 entity overrides.
 
-The public release line starts at `v0.5.0`. `v0.7.5` is the latest
-security maintenance release.
+The public release line starts at `v0.5.0`. Update the integration before
+installing card `v0.8.0`.
 
 The normal setup path is the Home Assistant visual card editor. YAML remains
 available for advanced users, but section order, overview tiles, actions,
@@ -276,8 +276,9 @@ device state visible before error-only details.
 
 Icon color and motion are tied to entity meaning and state. Water flow moves
 only when a flow is present, bath fill uses a fill motion, timers rotate, active
-radio shows a broadcast pulse, error and alarm states use the alert tone and
-active water heating shifts from the blue water tone toward a warmer heat tone.
+radio shows a broadcast pulse, and error and alarm states use the alert tone.
+The water-heater icon shows whether heating is enabled, not whether the heater
+is drawing power. See the power tile for measured consumption.
 
 The card adapts to the width Home Assistant gives it. Narrow dashboard cards
 stack all sections vertically while still using the configured overview column
@@ -364,7 +365,7 @@ More validation details are in [docs/development.md](docs/development.md).
 - [Development, CI and smoke tests](docs/development.md)
 - [Legal and intellectual property notes](docs/legal.md)
 - [Release process](RELEASING.md)
-- [Latest release notes](release-notes/v0.7.5.md)
+- [Latest release notes](release-notes/v0.8.0.md)
 - [Changelog](CHANGELOG.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
